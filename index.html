@@ -52,7 +52,7 @@
      Slim indigo bar. Top left is only Fikra himself: the exact in-game
      raccoon, cropped to his head, with no frame at all. His image
      background is the same indigo as the bar, so it is just him.
-     Streak, XP, scenery and sound live on the right. */
+     Streak, XP and sound live on the right. */
   .statsbar{position:sticky;top:0;z-index:40;background:#2A2F74;color:#fff}
   .statsbar-in{height:66px;padding:0 20px;display:flex;align-items:center;gap:10px;max-width:1360px;margin:0 auto}
   .brand{flex:none;margin-right:auto;width:58px;height:60px;padding:0;position:relative;overflow:hidden;
@@ -133,7 +133,6 @@
     padding:4px 11px;box-shadow:0 3px 0 #00576B}
   .path-stage{position:relative;overflow:hidden;border-radius:32px;border:3px solid var(--line);
     box-shadow:0 6px 0 var(--line);margin-top:16px;background:var(--surface)}
-  body.scenery-off .scene{display:none}
   .world-content{position:relative;z-index:1;padding:22px 0 34px}
   .unit-block + .unit-block{margin-top:34px}
   .unit-head{background:#2A2F74;border-radius:24px;padding:20px 22px;color:#fff;display:flex;align-items:center;gap:14px;
@@ -617,7 +616,6 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffb51f" stroke="#e09a00" stroke-width="1.2" stroke-linejoin="round" d="M13.2 2 4.8 13.4h5.4L8.8 22l8.4-11.4h-5.4L13.2 2Z"/></svg>
       <span class="n" id="xp-n">0</span>
     </div>
-    <button class="iconbtn" id="scenery-btn" aria-label="Scenery on. Turn scenery off" title="Scenery on" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="17.5" cy="6" r="2.6" fill="currentColor" stroke="none"/><path d="M2.5 19.5 9 9l4 5.5 2.8-3.5 5.7 8.5Z" fill="currentColor" stroke="none" opacity=".9"/></svg></button>
     <button class="iconbtn" id="sound-btn" aria-label="Turn sound off" aria-pressed="true"></button>
   </div>
 </header>
@@ -863,7 +861,7 @@ var PUZZLES = [
 ];
 
 /* ================= state (this session only) ================= */
-var state = { done:{}, xp:0, sound:true, scenery:true };
+var state = { done:{}, xp:0, sound:true };
 var OFFSETS = [0, 56, 92, 56, 0, -56, -92, -56];
 var current = null, selected = null, attempts = 0, hintShown = false, replay = false, lastGain = 0;
 
@@ -994,17 +992,7 @@ $("sound-btn").addEventListener("click", function(){
   if (state.sound) playSound("select");
 });
 
-/* Scenery on or off, the learner's call. Off leaves the path on a
-   plain solid card; the worlds, labels and lock states stay. */
-$("scenery-btn").addEventListener("click", function(){
-  state.scenery = !state.scenery;
-  document.body.classList.toggle("scenery-off", !state.scenery);
-  this.setAttribute("aria-pressed", state.scenery ? "true" : "false");
-  this.setAttribute("aria-label", state.scenery ? "Scenery on. Turn scenery off" : "Scenery off. Turn scenery on");
-  this.setAttribute("title", state.scenery ? "Scenery on" : "Scenery off");
-  playSound("select");
-  if (state.scenery) updateParallax();
-});
+/* Background storytelling is always on. No toggle. */
 
 /* ================= toast ================= */
 var toastTimer = null;
@@ -1229,7 +1217,7 @@ function sceneHTML(scene){
 var parTick = false;
 function updateParallax(){
   parTick = false;
-  if (!state.scenery || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var vh = window.innerHeight;
   Array.prototype.forEach.call(document.querySelectorAll(".path-stage,.ahead-card"), function(stage){
     var r = stage.getBoundingClientRect();
