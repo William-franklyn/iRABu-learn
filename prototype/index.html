@@ -80,11 +80,25 @@
   .stat .n{min-width:1ch;text-align:center}
   .stat.pop .n{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
   @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.55)}100%{transform:scale(1)}}
-  .iconbtn{width:46px;height:46px;flex:none;border-radius:15px;border:2px solid var(--line);background:var(--surface);color:var(--muted);display:grid;place-items:center;box-shadow:0 4px 0 #00576B;transition:background .15s,border-color .15s,color .15s,transform .07s,box-shadow .07s}
+  .iconbtn{position:relative;width:46px;height:46px;flex:none;border-radius:15px;border:2px solid var(--line);background:var(--surface);color:var(--muted);display:grid;place-items:center;box-shadow:0 4px 0 #00576B;transition:background .15s,border-color .15s,color .15s,transform .07s,box-shadow .07s}
   .iconbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #00576B}
   .iconbtn[aria-pressed="true"]{background:var(--teal-soft);border-color:var(--teal-bright);color:var(--teal)}
   .iconbtn.is-muted{background:var(--red-soft);border-color:var(--red);color:var(--red)}
   .iconbtn svg{width:22px;height:22px}
+  /* Sound state, readable at a glance. Phones will not let a page make
+     noise before the first tap, so that waiting state is its own thing
+     instead of pretending to be on: scarf yellow with a play mark and a
+     pulsing dot until the first tap anywhere. Then teal, waves moving,
+     green dot while music is really running. Red with an X is muted. */
+  .iconbtn.is-waiting{background:#FBB13D;border-color:#D19027;color:#182444}
+  .iconbtn.is-playing{background:var(--teal-soft);border-color:var(--teal-bright);color:var(--teal)}
+  .sound-dot{position:absolute;top:-5px;right:-5px;width:14px;height:14px;border-radius:50%;
+    border:2.5px solid #2A2F74;background:#2E9E1B;pointer-events:none}
+  .iconbtn.is-waiting .sound-dot{background:#C22E20;animation:sound-pulse 1.15s ease-in-out infinite}
+  @keyframes sound-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+  .iconbtn.is-playing .snd-w1{animation:sound-wave 1.1s ease-in-out infinite}
+  .iconbtn.is-playing .snd-w2{animation:sound-wave 1.1s ease-in-out .28s infinite}
+  @keyframes sound-wave{0%,100%{opacity:.3}50%{opacity:1}}
 
   /* ---------- layout ---------- */
   .layout{display:grid;grid-template-columns:minmax(0,1fr) 332px;gap:26px;align-items:start;padding-top:22px}
@@ -712,7 +726,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffb51f" stroke="#e09a00" stroke-width="1.2" stroke-linejoin="round" d="M13.2 2 4.8 13.4h5.4L8.8 22l8.4-11.4h-5.4L13.2 2Z"/></svg>
       <span class="n" id="xp-n">0</span>
     </div>
-    <button class="iconbtn" id="sound-btn" aria-label="Turn sound off" aria-pressed="true"></button>
+    <button class="iconbtn is-waiting" id="sound-btn" aria-label="Music ready. Tap to start music" title="Tap to start music" aria-pressed="true"></button>
   </div>
 </header>
 
@@ -1001,8 +1015,50 @@ function setFikra(id, pose, label){
    every tap, and a sound requested while the context is still suspended
    is scheduled only after resume() resolves, never into the past. */
 var actx = null, masterGain = null, musicGain = null;
+var silentLoop = null, musicAnnounced = false;
+var IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent)
+  || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function isAudioPlaying(){
+  return !!(state.sound && actx && actx.state === "running" && musicTimer);
+}
+/* iPhone silent switch. Web Audio on its own follows the ringer switch,
+   so music can be running perfectly and still be inaudible. Two fixes,
+   both standard: ask for a playback audio session where Safari offers
+   one, and on iOS keep a silent media element looping while sound is
+   on, which puts the page in the playback category like a video. The
+   silent clip is built here in code, so the page stays one file. This
+   cannot beat the phone volume itself or a muted in-app browser, but
+   the silent switch alone no longer kills the music. */
+function playSilentLoop(){
+  if (!IS_IOS) return;
+  try{
+    if (!silentLoop){
+      var sr = 8000, buf = new ArrayBuffer(44 + sr * 2), v = new DataView(buf);
+      function put(off, s){ for (var i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); }
+      put(0, "RIFF"); v.setUint32(4, 36 + sr * 2, true); put(8, "WAVEfmt ");
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true);
+      v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+      put(36, "data"); v.setUint32(40, sr * 2, true);   /* samples stay zero */
+      silentLoop = document.createElement("audio");
+      silentLoop.src = URL.createObjectURL(new Blob([buf], { type:"audio/wav" }));
+      silentLoop.loop = true;
+      silentLoop.setAttribute("playsinline", "");
+      silentLoop.setAttribute("aria-hidden", "true");
+    }
+    if (silentLoop.paused){
+      var p = silentLoop.play();
+      if (p && p.catch) p.catch(function(){});
+    }
+  }catch(e){}
+}
+function pauseSilentLoop(){
+  try{ if (silentLoop && !silentLoop.paused) silentLoop.pause(); }catch(e){}
+}
 function ensureAudio(){
   try{
+    try{ if (navigator.audioSession) navigator.audioSession.type = "playback"; }catch(e){}
+    if (state.sound) playSilentLoop();
     if (!actx){
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
@@ -1010,33 +1066,52 @@ function ensureAudio(){
       masterGain = actx.createGain();
       masterGain.gain.value = state.sound ? 0.9 : 0;
       if (actx.createDynamicsCompressor){
+        /* Safety limiter only. The old threshold and ratio squeezed
+           the music itself, which was part of why phones lost it. */
         var comp = actx.createDynamicsCompressor();
-        comp.threshold.value = -18; comp.knee.value = 22; comp.ratio.value = 8;
+        comp.threshold.value = -10; comp.knee.value = 18; comp.ratio.value = 4;
         masterGain.connect(comp); comp.connect(actx.destination);
       } else {
         masterGain.connect(actx.destination);
       }
-      /* Music sits on its own quiet bus under the master, so the top
-         mute silences music and effects together, instantly. */
+      /* Music sits on its own bus under the master, so the top mute
+         silences music and effects together, instantly. */
       musicGain = actx.createGain();
-      musicGain.gain.value = 0.62;
+      musicGain.gain.value = 0.82;
       musicGain.connect(masterGain);
+      actx.onstatechange = function(){
+        if (actx.state === "running" && state.sound && !document.hidden) startMusic();
+        renderSoundBtn();
+      };
     }
-    if (actx.state === "suspended" || actx.state === "interrupted"){
+    if (actx.state === "running"){
+      if (state.sound && !document.hidden) startMusic();
+    } else if (actx.state === "suspended" || actx.state === "interrupted"){
+      /* Music starts only once the context is really running, in the
+         resume promise, never scheduled into a frozen clock. */
       var p = actx.resume();
-      if (p && p.catch) p.catch(function(){});
+      if (p && p.then){
+        p.then(function(){
+          if (state.sound && !document.hidden) startMusic();
+          renderSoundBtn();
+        }).catch(function(){ renderSoundBtn(); });
+      }
     }
-    if (state.sound) startMusic();
+    renderSoundBtn();
     return actx;
   }catch(e){ return null; }
 }
 function unlockAudio(e){
-  /* The sound button decides for itself: pressing mute as the very
-     first tap must not start the music on the way down. */
+  /* The sound button decides for itself, in its own click: tapping it
+     first starts the music, tapping it while music plays mutes. */
   if (e && e.target && e.target.closest && e.target.closest("#sound-btn")) return;
   if (state.sound) ensureAudio();
 }
-["pointerdown","touchstart","touchend","mousedown","click","keydown"].forEach(function(ev){
+/* First tap anywhere starts the music, and every later tap re-resumes
+   a context the phone interrupted. touchend, pointerup and click are
+   the events iOS counts as a real gesture, so they matter as much as
+   the down events; capture means no button can swallow the unlock. */
+["pointerdown","pointerup","touchstart","touchend","mousedown","click","keydown"].forEach(function(ev){
   document.addEventListener(ev, unlockAudio, { capture:true, passive:true });
 });
 function tone(freq, t0, dur, type, vol){
@@ -1088,10 +1163,20 @@ function playSound(kind, delay){
 }
 /* Adventure music, generated here, no files: four original uplifting
    journey themes, soft pads, a walking bass, a quiet arpeggio and a
-   hopeful melody, kept low under the learning. It starts only after
-   the first tap or key, a new track takes over at the loop boundary
-   every three minutes, and the top mute stops it with everything
-   else. Chords are [pad root, major?, bass] in midi notes. */
+   hopeful melody, kept under the learning and the effects. It starts
+   on the first tap anywhere in the page, a new track takes over at
+   the loop boundary every three minutes, and the top mute stops it
+   with everything else. Chords are [pad root, major?, bass] in midi.
+
+   Why it was inaudible on a phone: every note used one exponential
+   ramp from its peak straight to 0.0001, so halfway through a note
+   it was already at the square root of that, a few thousandths. The
+   music was a row of tiny plucks with silence between, on a low bus,
+   under a heavy compressor, with sine bass a phone speaker cannot
+   reproduce. Notes now sustain and release at the end, the bass is a
+   triangle with its octave, and the levels are set so the melody
+   lands around 0.13 at the output against about 0.29 for a tap
+   effect: clearly heard, still well under the effects. */
 var MUSIC_TRACK_MS = 3 * 60 * 1000;
 var MUSIC_TRACKS = [
   { name:"Snow Trail", bpm:92,
@@ -1113,14 +1198,17 @@ var MUSIC_TRACKS = [
 ];
 var musicTimer = null, musicStep = 0, musicNextTime = 0;
 var musicTrack = 0, musicTrackStarted = 0;
-function musicTone(midi, t, dur, type, vol, attack){
+function musicTone(midi, t, dur, type, vol, attack, sustain){
   if (!midi || !musicGain) return;
   var o = actx.createOscillator(), g = actx.createGain();
   o.type = type;
   o.frequency.setValueAtTime(440 * Math.pow(2, (midi - 69) / 12), t);
-  var a = Math.min(attack || .025, dur * .45);
+  var a = Math.min(attack || .025, dur * .4);
+  var rel = Math.min(.16, dur * .3);
+  /* Attack, hold near full level, short release at the very end. */
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(vol, t + a);
+  g.gain.exponentialRampToValueAtTime(vol * (sustain || .7), t + dur - rel);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g); g.connect(musicGain);
   o.start(t); o.stop(t + dur + 0.05);
@@ -1131,18 +1219,20 @@ function scheduleMusicStep(){
   var root = chord[0], third = root + (chord[1] ? 4 : 3), fifth = root + 7;
   if (step === 0){
     [root, third, fifth].forEach(function(m){
-      musicTone(m, t, stepDur * 8 + .4, "triangle", .055, .55);
+      musicTone(m, t, stepDur * 8 + .2, "triangle", .052, .4, .85);
     });
-    musicTone(chord[2], t, stepDur * 4, "sine", .13, .02);
+    /* Triangle plus octave, so a phone speaker has harmonics to play. */
+    musicTone(chord[2], t, stepDur * 4, "triangle", .13, .02, .7);
+    musicTone(chord[2] + 12, t, stepDur * 4, "sine", .05, .02, .6);
   }
-  if (step === 4) musicTone(chord[2] + 7, t, stepDur * 3, "sine", .09, .02);
+  if (step === 4) musicTone(chord[2] + 7, t, stepDur * 3, "triangle", .095, .02, .7);
   var arp = [root + 12, fifth + 12, third + 12, fifth + 12,
              root + 12, fifth + 12, third + 12, fifth + 12][step];
-  musicTone(arp, t, stepDur * 1.6, "sine", .042, .01);
+  musicTone(arp, t, stepDur * 1.6, "sine", .06, .01, .3);
   var mel = track.melody[musicStep % 32];
   if (mel){
-    musicTone(mel, t, stepDur * 2.2, "triangle", .115, .025);
-    musicTone(mel + 12, t, stepDur * 1.4, "sine", .022, .02);
+    musicTone(mel, t, stepDur * 2.2, "triangle", .17, .025, .65);
+    musicTone(mel + 12, t, stepDur * 1.4, "sine", .032, .02, .4);
   }
   musicNextTime += stepDur;
   musicStep++;
@@ -1155,25 +1245,41 @@ function scheduleMusicStep(){
   }
 }
 function musicScheduler(){
-  if (!actx || !state.sound) return;
+  if (!actx || !state.sound || actx.state !== "running") return;
   if (musicNextTime < actx.currentTime + .04) musicNextTime = actx.currentTime + .06;
-  while (musicNextTime < actx.currentTime + .4) scheduleMusicStep();
+  /* Nearly a second scheduled ahead, so phone timer throttling while
+     scrolling cannot open a gap in the music. */
+  while (musicNextTime < actx.currentTime + .9) scheduleMusicStep();
 }
 function startMusic(){
-  if (!actx || !musicGain || !state.sound || musicTimer) return;
+  if (!actx || !musicGain || !state.sound || musicTimer || actx.state !== "running") return;
   musicStep = 0;
   musicTrackStarted = Date.now();
   musicNextTime = actx.currentTime + .08;
+  musicTimer = setInterval(musicScheduler, 110);
   musicScheduler();
-  musicTimer = setInterval(musicScheduler, 120);
+  renderSoundBtn();
+  if (!musicAnnounced){
+    musicAnnounced = true;
+    toast("Music on: " + MUSIC_TRACKS[musicTrack].name);
+  }
 }
 function stopMusic(){
   if (musicTimer){ clearInterval(musicTimer); musicTimer = null; }
 }
+/* Leaving the page stops the scheduler and the silent loop. Coming
+   back resumes the context right away where the phone allows it, and
+   the next tap anywhere finishes the job where it does not. The
+   context is never created without a gesture. */
+function resumeAudioIfStarted(){
+  if (actx && state.sound && !document.hidden) ensureAudio();
+}
 document.addEventListener("visibilitychange", function(){
-  if (document.hidden) stopMusic();
-  else if (actx && state.sound) startMusic();
+  if (document.hidden){ stopMusic(); pauseSilentLoop(); renderSoundBtn(); }
+  else resumeAudioIfStarted();
 });
+window.addEventListener("pageshow", resumeAudioIfStarted);
+window.addEventListener("focus", resumeAudioIfStarted);
 function applyMasterGain(){
   if (!actx || !masterGain) return;
   var t = actx.currentTime;
@@ -1182,20 +1288,53 @@ function applyMasterGain(){
   masterGain.gain.linearRampToValueAtTime(state.sound ? 0.9 : 0, t + .06);
 }
 function renderSoundBtn(){
-  $("sound-btn").innerHTML = state.sound
-    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4Z" fill="currentColor" stroke="none"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8.5 8.5 0 0 1 0 11"/></svg>'
-    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4Z" fill="currentColor" stroke="none"/><path d="m15.5 9.5 5 5M20.5 9.5l-5 5"/></svg>';
-  $("sound-btn").setAttribute("aria-label", state.sound ? "Sound on. Turn sound off" : "Sound off. Turn sound on");
-  $("sound-btn").setAttribute("title", state.sound ? "Sound on" : "Sound off");
-  $("sound-btn").setAttribute("aria-pressed", state.sound ? "true" : "false");
-  $("sound-btn").classList.toggle("is-muted", !state.sound);
+  var btn = $("sound-btn");
+  if (!btn) return;
+  var mode = !state.sound ? "muted" : (isAudioPlaying() ? "playing" : "waiting");
+  if (btn.getAttribute("data-sound-state") === mode) return;
+  btn.setAttribute("data-sound-state", mode);
+  var speaker = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4Z" fill="currentColor" stroke="none"/>';
+  if (mode === "playing"){
+    btn.innerHTML = speaker
+      + '<path class="snd-w1" d="M15.5 9a4.5 4.5 0 0 1 0 6"/>'
+      + '<path class="snd-w2" d="M18 6.5a8.5 8.5 0 0 1 0 11"/></svg>'
+      + '<span class="sound-dot" aria-hidden="true"></span>';
+  } else if (mode === "waiting"){
+    btn.innerHTML = speaker
+      + '<path d="M15 8.2l6.2 3.8L15 15.8Z" fill="currentColor" stroke="none"/></svg>'
+      + '<span class="sound-dot" aria-hidden="true"></span>';
+  } else {
+    btn.innerHTML = speaker + '<path d="m15.5 9.5 5 5M20.5 9.5l-5 5"/></svg>';
+  }
+  btn.setAttribute("aria-label",
+    mode === "playing" ? "Music playing. Turn sound off"
+    : mode === "waiting" ? "Music ready. Tap to start music"
+    : "Sound muted. Turn sound on");
+  btn.setAttribute("title",
+    mode === "playing" ? "Music playing"
+    : mode === "waiting" ? "Tap to start music"
+    : "Sound muted");
+  btn.setAttribute("aria-pressed", state.sound ? "true" : "false");
+  btn.classList.toggle("is-muted", mode === "muted");
+  btn.classList.toggle("is-playing", mode === "playing");
+  btn.classList.toggle("is-waiting", mode === "waiting");
 }
 $("sound-btn").addEventListener("click", function(){
+  if (state.sound && !isAudioPlaying()){
+    /* The first tap on this button starts the music. It used to mute
+       a page that had not made a sound yet, which read as broken. */
+    ensureAudio();        /* inside the tap, so iOS lets it run */
+    applyMasterGain();
+    playSound("select");
+    renderSoundBtn();
+    return;
+  }
   state.sound = !state.sound;
   if (!state.sound){
     /* Real mute: stop the music scheduler and pull the master output
        to zero, so even notes and effects already scheduled go silent. */
     stopMusic();
+    pauseSilentLoop();
     applyMasterGain();
     renderSoundBtn();
     return;
@@ -1203,7 +1342,6 @@ $("sound-btn").addEventListener("click", function(){
   renderSoundBtn();
   ensureAudio();          /* inside the tap, so iOS lets it run */
   applyMasterGain();
-  startMusic();
   playSound("select");
 });
 
