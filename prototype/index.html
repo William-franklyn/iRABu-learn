@@ -83,6 +83,7 @@
   .iconbtn{width:46px;height:46px;flex:none;border-radius:15px;border:2px solid var(--line);background:var(--surface);color:var(--muted);display:grid;place-items:center;box-shadow:0 4px 0 #00576B;transition:background .15s,border-color .15s,color .15s,transform .07s,box-shadow .07s}
   .iconbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #00576B}
   .iconbtn[aria-pressed="true"]{background:var(--teal-soft);border-color:var(--teal-bright);color:var(--teal)}
+  .iconbtn.is-muted{background:var(--red-soft);border-color:var(--red);color:var(--red)}
   .iconbtn svg{width:22px;height:22px}
 
   /* ---------- layout ---------- */
@@ -133,6 +134,55 @@
      yellow, kept soft and low contrast behind the path, in three
      layers that drift at different speeds as you scroll. Nodes and
      their labels sit solid on top, so reading never fights the view. */
+  /* Fikra's trail map: the whole expedition at a glance, six lands
+     on one dotted route, with a marker where you are standing. */
+  .trail-map{margin-top:26px;position:relative;overflow:hidden;border-radius:32px;color:#182444;
+    background:linear-gradient(160deg,#FFF1CC 0%,#FFE6B0 100%);border:3px solid #E8C476;
+    box-shadow:0 6px 0 #E0B96A;padding:22px 22px 20px}
+  .trail-head{display:flex;align-items:center;gap:13px}
+  .trail-compass{width:48px;height:48px;flex:none;border-radius:50%;background:#2A2F74;color:#FBB13D;
+    display:grid;place-items:center;box-shadow:0 4px 0 #00576B;animation:compassTurn 9s ease-in-out infinite}
+  .trail-compass svg{width:30px;height:30px}
+  @keyframes compassTurn{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(9deg)}}
+  .trail-head h2{margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em}
+  .trail-head p{margin:2px 0 0;font-weight:700;font-size:14px;line-height:1.4;color:#5C4A22}
+  .trail-route{position:relative;margin-top:16px;padding-bottom:12px}
+  .trail-route > svg{position:absolute;left:7%;top:2px;width:86%;height:62px;pointer-events:none}
+  .trail-route > svg path{fill:none;stroke:#00576B;stroke-width:4;stroke-linecap:round;
+    stroke-dasharray:.1 11;opacity:.55}
+  .trail-stops{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+  .trail-stop{text-align:center;min-width:0}
+  .trail-stop:nth-child(even){transform:translateY(13px)}
+  .stop-dot{width:52px;height:52px;margin:0 auto;border-radius:50%;display:grid;place-items:center;
+    color:#1E2160;border:3px solid #fff;box-shadow:0 4px 0 rgba(92,74,34,.35)}
+  .stop-dot svg{width:27px;height:27px}
+  .trail-stop.here .stop-dot{box-shadow:0 0 0 4px #FBB13D,0 5px 0 #D19027}
+  .trail-stop.done .stop-dot{background:var(--green-node) !important;color:#fff}
+  .trail-stop b{display:block;margin-top:7px;font-family:"Fredoka","Nunito",ui-rounded,system-ui,sans-serif;
+    font-size:13.5px;font-weight:700;line-height:1.15}
+  .trail-stop small{display:block;font-weight:800;font-size:11px;color:#6B5727;margin-top:1px}
+  .here-chip{display:inline-block;margin-top:5px;background:#2A2F74;color:#FBB13D;font-size:10.5px;
+    font-weight:900;letter-spacing:.04em;border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .world-marks{display:flex;gap:7px;flex-wrap:wrap;margin:11px 4px 0}
+  .world-marks span{display:inline-flex;align-items:center;gap:7px;background:var(--surface);
+    border:2px solid var(--line);border-radius:999px;padding:5px 12px 5px 9px;
+    font-size:12.5px;font-weight:900;color:var(--muted);box-shadow:0 3px 0 var(--line)}
+  .world-marks span::before{content:"";width:8px;height:8px;border-radius:50%;background:#FBB13D;
+    box-shadow:0 0 0 2px #D19027}
+  @media (prefers-color-scheme: dark){
+    .trail-map{background:linear-gradient(160deg,#262154 0%,#1E2160 100%);border-color:#4A4270;
+      box-shadow:0 6px 0 #171C46;color:#F0F3FF}
+    .trail-head p{color:#C9CFF2}
+    .trail-stop small{color:#B3BEE0}
+    .trail-route > svg path{stroke:#FBB13D;opacity:.6}
+  }
+  @media (max-width:560px){
+    .trail-map{padding:19px 15px 17px}
+    .trail-route > svg{display:none}
+    .trail-route{padding-bottom:0}
+    .trail-stops{grid-template-columns:repeat(3,1fr);gap:17px 6px}
+    .trail-stop:nth-child(even){transform:none}
+  }
   .world{margin-top:40px}
   .world-label{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:0 4px}
   .world-pill{font-family:"Fredoka","Nunito",ui-rounded,system-ui,sans-serif;font-weight:700;font-size:13px;
@@ -191,8 +241,8 @@
      itself is soft shapes at the far left and right that fade out
      before they reach the locks. Nothing dark runs alongside the
      nodes, nothing cuts off in a line, and the center stays clear. */
-  .path-stage .scene-snow{background:linear-gradient(180deg,#EFF4FE 0%,#F6F9FF 38%,#F2F6FE 100%)}
-  .path-stage .scene-forest{background:linear-gradient(180deg,#EDF5EA 0%,#F5F9F1 38%,#EFF6EC 100%)}
+  .path-stage .scene-snow{background:linear-gradient(180deg,#D3E0FA 0%,#EAF0FE 34%,#DDE8FC 68%,#F0F5FE 100%)}
+  .path-stage .scene-forest{background:linear-gradient(180deg,#CDE7D8 0%,#EAF4E4 34%,#D8ECDC 68%,#EDF5E9 100%)}
   @media (prefers-color-scheme: dark){
     .path-stage .scene-snow{background:linear-gradient(180deg,#181F42 0%,#1A2247 38%,#181F42 100%)}
     .path-stage .scene-forest{background:linear-gradient(180deg,#14261F 0%,#162A22 38%,#14261F 100%)}
@@ -204,6 +254,27 @@
   .scene-dot{position:absolute;border-radius:50%;background:#fff;animation:dotDrift 5s ease-in-out infinite alternate}
   .scene-dot.gold{background:#FBB13D}
   @keyframes dotDrift{from{transform:translateY(-6px)}to{transform:translateY(10px)}}
+  /* Quiet life at the edges: clouds on the move, far birds, a camp
+     flag in the wind, fireflies in the trees. All of it stops for
+     reduced motion, and none of it crosses the trail. */
+  .scene-sun{animation:sunGlow 6s ease-in-out infinite}
+  @keyframes sunGlow{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  .scene-cloud{animation:cloudDrift 10s ease-in-out infinite alternate}
+  @keyframes cloudDrift{from{transform:translateX(-6px)}to{transform:translateX(13px)}}
+  .scene-birds{animation:birdDrift 13s ease-in-out infinite alternate}
+  @keyframes birdDrift{from{transform:translate(0,0)}to{transform:translate(16px,-7px)}}
+  .scene-flag{transform-origin:50% 100%;animation:flagSway 2.8s ease-in-out infinite}
+  @keyframes flagSway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
+  .scene-dot.firefly{background:#FBB13D;box-shadow:0 0 9px 3px rgba(251,177,61,.65);
+    animation:firefly 3.4s ease-in-out infinite}
+  @keyframes firefly{0%,100%{transform:translate(0,0);opacity:.25}50%{transform:translate(7px,-11px);opacity:1}}
+  /* The traveler's route itself: map dots winding from camp to camp,
+     drawn behind the nodes so labels stay solid and readable. */
+  .path-trail{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:visible}
+  .path-trail path{fill:none;stroke:#C07F14;stroke-width:5.5;stroke-linecap:round;
+    stroke-dasharray:.1 16;opacity:.62;animation:trailMarch 3.4s linear infinite}
+  @keyframes trailMarch{to{stroke-dashoffset:-32.2}}
+  @media (prefers-color-scheme: dark){ .path-trail path{stroke:#FBB13D;opacity:.52} }
 
   /* worlds still ahead on the journey */
   .journey-ahead{margin-top:40px}
@@ -227,7 +298,7 @@
     .ahead-grid{grid-template-columns:1fr}
     .ahead-card{min-height:172px}
   }
-  .node-row{position:relative;display:flex;flex-direction:column;align-items:center;transform:translateX(var(--x,0px))}
+  .node-row{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;transform:translateX(var(--x,0px))}
   /* Big winding circles, three states you can read at a glance:
      finished is green with a check, today is indigo inside a pulsing
      yellow ring, the next day is a soft indigo tint with a lock, and
@@ -721,7 +792,7 @@
           </div>
         </div>
 
-        <p class="fineprint">15 days from the 90-day reasoning draft.<br>Prototype session: progress resets when you close it.</p>
+        <p class="fineprint">15 days from the 90-day reasoning draft.<br>Progress resets when you close it.</p>
       </aside>
     </div>
   </main>
@@ -929,7 +1000,7 @@ function setFikra(id, pose, label){
    The context is created inside the first user gesture and resumed on
    every tap, and a sound requested while the context is still suspended
    is scheduled only after resume() resolves, never into the past. */
-var actx = null, masterGain = null;
+var actx = null, masterGain = null, musicGain = null;
 function ensureAudio(){
   try{
     if (!actx){
@@ -937,7 +1008,7 @@ function ensureAudio(){
       if (!AC) return null;
       actx = new AC();
       masterGain = actx.createGain();
-      masterGain.gain.value = 0.9;
+      masterGain.gain.value = state.sound ? 0.9 : 0;
       if (actx.createDynamicsCompressor){
         var comp = actx.createDynamicsCompressor();
         comp.threshold.value = -18; comp.knee.value = 22; comp.ratio.value = 8;
@@ -945,15 +1016,26 @@ function ensureAudio(){
       } else {
         masterGain.connect(actx.destination);
       }
+      /* Music sits on its own quiet bus under the master, so the top
+         mute silences music and effects together, instantly. */
+      musicGain = actx.createGain();
+      musicGain.gain.value = 0.62;
+      musicGain.connect(masterGain);
     }
     if (actx.state === "suspended" || actx.state === "interrupted"){
       var p = actx.resume();
       if (p && p.catch) p.catch(function(){});
     }
+    if (state.sound) startMusic();
     return actx;
   }catch(e){ return null; }
 }
-function unlockAudio(){ if (state.sound) ensureAudio(); }
+function unlockAudio(e){
+  /* The sound button decides for itself: pressing mute as the very
+     first tap must not start the music on the way down. */
+  if (e && e.target && e.target.closest && e.target.closest("#sound-btn")) return;
+  if (state.sound) ensureAudio();
+}
 ["pointerdown","touchstart","touchend","mousedown","click","keydown"].forEach(function(ev){
   document.addEventListener(ev, unlockAudio, { capture:true, passive:true });
 });
@@ -1004,6 +1086,101 @@ function playSound(kind, delay){
     }
   }catch(e){}
 }
+/* Adventure music, generated here, no files: four original uplifting
+   journey themes, soft pads, a walking bass, a quiet arpeggio and a
+   hopeful melody, kept low under the learning. It starts only after
+   the first tap or key, a new track takes over at the loop boundary
+   every three minutes, and the top mute stops it with everything
+   else. Chords are [pad root, major?, bass] in midi notes. */
+var MUSIC_TRACK_MS = 3 * 60 * 1000;
+var MUSIC_TRACKS = [
+  { name:"Snow Trail", bpm:92,
+    chords:[[60,1,48],[55,1,43],[57,0,45],[53,1,41]],
+    melody:[76,0,79,76,74,0,72,0, 74,0,79,0,76,74,71,0,
+            72,0,76,0,81,79,76,0, 77,0,76,74,72,0,74,0] },
+  { name:"Forest Path", bpm:100,
+    chords:[[55,1,43],[50,1,50],[52,0,52],[48,1,48]],
+    melody:[74,0,79,0,81,79,78,0, 78,0,74,0,78,81,78,74,
+            76,0,79,0,81,79,76,74, 76,0,74,71,74,0,0,0] },
+  { name:"Sunrise Ridge", bpm:104,
+    chords:[[50,1,50],[57,1,45],[59,0,47],[55,1,43]],
+    melody:[78,0,81,0,83,81,78,76, 76,0,81,0,78,76,73,0,
+            74,0,78,0,83,81,78,0, 79,0,78,76,74,0,76,0] },
+  { name:"Open Sea", bpm:86,
+    chords:[[53,1,41],[48,1,48],[50,0,50],[58,1,46]],
+    melody:[77,0,81,0,79,77,74,0, 76,0,79,0,81,79,76,0,
+            74,0,77,0,81,79,77,74, 74,0,77,74,72,0,0,0] }
+];
+var musicTimer = null, musicStep = 0, musicNextTime = 0;
+var musicTrack = 0, musicTrackStarted = 0;
+function musicTone(midi, t, dur, type, vol, attack){
+  if (!midi || !musicGain) return;
+  var o = actx.createOscillator(), g = actx.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(440 * Math.pow(2, (midi - 69) / 12), t);
+  var a = Math.min(attack || .025, dur * .45);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + a);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(musicGain);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+function scheduleMusicStep(){
+  var track = MUSIC_TRACKS[musicTrack], stepDur = 60 / track.bpm / 2, t = musicNextTime;
+  var bar = Math.floor(musicStep / 8) % 4, step = musicStep % 8, chord = track.chords[bar];
+  var root = chord[0], third = root + (chord[1] ? 4 : 3), fifth = root + 7;
+  if (step === 0){
+    [root, third, fifth].forEach(function(m){
+      musicTone(m, t, stepDur * 8 + .4, "triangle", .055, .55);
+    });
+    musicTone(chord[2], t, stepDur * 4, "sine", .13, .02);
+  }
+  if (step === 4) musicTone(chord[2] + 7, t, stepDur * 3, "sine", .09, .02);
+  var arp = [root + 12, fifth + 12, third + 12, fifth + 12,
+             root + 12, fifth + 12, third + 12, fifth + 12][step];
+  musicTone(arp, t, stepDur * 1.6, "sine", .042, .01);
+  var mel = track.melody[musicStep % 32];
+  if (mel){
+    musicTone(mel, t, stepDur * 2.2, "triangle", .115, .025);
+    musicTone(mel + 12, t, stepDur * 1.4, "sine", .022, .02);
+  }
+  musicNextTime += stepDur;
+  musicStep++;
+  if (musicStep >= 32){
+    musicStep = 0;
+    if (Date.now() - musicTrackStarted >= MUSIC_TRACK_MS){
+      musicTrack = (musicTrack + 1) % MUSIC_TRACKS.length;
+      musicTrackStarted = Date.now();
+    }
+  }
+}
+function musicScheduler(){
+  if (!actx || !state.sound) return;
+  if (musicNextTime < actx.currentTime + .04) musicNextTime = actx.currentTime + .06;
+  while (musicNextTime < actx.currentTime + .4) scheduleMusicStep();
+}
+function startMusic(){
+  if (!actx || !musicGain || !state.sound || musicTimer) return;
+  musicStep = 0;
+  musicTrackStarted = Date.now();
+  musicNextTime = actx.currentTime + .08;
+  musicScheduler();
+  musicTimer = setInterval(musicScheduler, 120);
+}
+function stopMusic(){
+  if (musicTimer){ clearInterval(musicTimer); musicTimer = null; }
+}
+document.addEventListener("visibilitychange", function(){
+  if (document.hidden) stopMusic();
+  else if (actx && state.sound) startMusic();
+});
+function applyMasterGain(){
+  if (!actx || !masterGain) return;
+  var t = actx.currentTime;
+  masterGain.gain.cancelScheduledValues(t);
+  masterGain.gain.setValueAtTime(masterGain.gain.value, t);
+  masterGain.gain.linearRampToValueAtTime(state.sound ? 0.9 : 0, t + .06);
+}
 function renderSoundBtn(){
   $("sound-btn").innerHTML = state.sound
     ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4Z" fill="currentColor" stroke="none"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8.5 8.5 0 0 1 0 11"/></svg>'
@@ -1011,10 +1188,23 @@ function renderSoundBtn(){
   $("sound-btn").setAttribute("aria-label", state.sound ? "Sound on. Turn sound off" : "Sound off. Turn sound on");
   $("sound-btn").setAttribute("title", state.sound ? "Sound on" : "Sound off");
   $("sound-btn").setAttribute("aria-pressed", state.sound ? "true" : "false");
+  $("sound-btn").classList.toggle("is-muted", !state.sound);
 }
 $("sound-btn").addEventListener("click", function(){
-  state.sound = !state.sound; renderSoundBtn();
-  if (state.sound) playSound("select");
+  state.sound = !state.sound;
+  if (!state.sound){
+    /* Real mute: stop the music scheduler and pull the master output
+       to zero, so even notes and effects already scheduled go silent. */
+    stopMusic();
+    applyMasterGain();
+    renderSoundBtn();
+    return;
+  }
+  renderSoundBtn();
+  ensureAudio();          /* inside the tap, so iOS lets it run */
+  applyMasterGain();
+  startMusic();
+  playSound("select");
 });
 
 /* Background storytelling is always on. No toggle. */
@@ -1041,16 +1231,16 @@ function renderStats(pop){
    The adventure changes after a set time: each world lasts 10 days,
    snow, forest, desert, sea, mountains, city, then the road repeats
    and extends. A short story label greets every new land. This
-   prototype walks all of the snow and the first five days of the
+   stretch walks all of the snow and the first five days of the
    forest, so the later worlds wait ahead as locked scenery, with no
    invented puzzles. */
 var WORLDS = [
-  { name:"Snow World",      scene:"snow",      from:1,  to:10, line:"You and Fikra arrive where the trail turns white. Ten days in the snow, one question at a time." },
-  { name:"Forest World",    scene:"forest",    from:11, to:20, line:"The snow melts behind you, and Fikra leads the way into the trees. This prototype walks the first five days of the forest." },
-  { name:"Desert World",    scene:"desert",    from:21, to:30, line:"Dunes ahead, and Fikra already has his scarf up against the sun." },
-  { name:"Sea World",       scene:"sea",       from:31, to:40, line:"The trail ends at the water. A little boat is waiting for you both." },
-  { name:"Mountains World", scene:"mountains", from:41, to:50, line:"Higher now, past the clouds, one careful step at a time." },
-  { name:"City World",      scene:"city",      from:51, to:60, line:"Lights, streets, and a hundred new questions on every corner." }
+  { name:"Snow World",      scene:"snow",      from:1,  to:10, tint:"#C9DBF8", marks:["Trailhead","Frozen Ridge","Pine Gate"], line:"The trail turns white and the first ridge rises ahead. Fikra tightens his scarf: ten days across the snow, one question at every camp." },
+  { name:"Forest World",    scene:"forest",    from:11, to:20, tint:"#BFE3CB", marks:["Pine Gate","Firefly Clearing","Old Bridge"], line:"Beyond the Pine Gate the trees close in and fireflies mark the way. The trail walks the first five days of the forest." },
+  { name:"Desert World",    scene:"desert",    from:21, to:30, tint:"#F6D79A", marks:["First Dune","The Oasis","Sun Arch"], line:"Dunes, a far oasis, and Fikra already has his scarf up against the sun." },
+  { name:"Sea World",       scene:"sea",       from:31, to:40, tint:"#AFD4EE", marks:["The Dock","Open Water","Lighthouse"], line:"The trail ends at the water. A little boat is waiting, and the horizon is all questions." },
+  { name:"Mountains World", scene:"mountains", from:41, to:50, tint:"#C6CFF0", marks:["Switchbacks","Cloud Camp","The Summit"], line:"Switchbacks past the clouds, one careful step at a time, all the way to the summit." },
+  { name:"City World",      scene:"city",      from:51, to:60, tint:"#E3C4D8", marks:["City Gate","Market Street","The Tower"], line:"Lights, streets, and a hundred new questions on every corner." }
 ];
 var INDIGO = "#2A2F74", HOODIE = "#00576B", SCARF = "#FBB13D";
 
@@ -1141,36 +1331,91 @@ function edgeHill(c, style, flip){
     + '<svg viewBox="0 0 220 220" aria-hidden="true">' + g.defs
     + '<path d="M0 220 V92 Q52 30 112 66 Q172 102 220 150 V220 Z" fill="url(#'+g.id+')"/></svg></span>';
 }
+function cloud(style, delay){
+  return '<span class="scene-el scene-cloud" style="'+style+';animation-delay:'+(delay || 0)+'s">'
+    + '<svg viewBox="0 0 120 44" aria-hidden="true"><path d="M24 40 a15 13 0 0 1 2-29 a20 17 0 0 1 37-6 a17 15 0 0 1 30 8 a13 12 0 0 1 4 27 Z" fill="#FFFFFF" opacity=".92"/></svg></span>';
+}
+function birds(style){
+  return '<span class="scene-el scene-birds" style="'+style+'">'
+    + '<svg viewBox="0 0 90 30" fill="none" stroke="'+INDIGO+'" stroke-width="3.4" stroke-linecap="round" aria-hidden="true">'
+    + '<path d="M4 16 Q13 6 22 15 Q31 6 40 16M48 24 Q55 16 62 23 Q69 16 76 24" opacity=".42"/></svg></span>';
+}
+function signpost(style){
+  return '<span class="scene-el" style="'+style+'">'
+    + '<svg viewBox="0 0 70 110" aria-hidden="true"><rect x="31" y="18" width="8" height="92" rx="4" fill="#7A4A21"/>'
+    + '<path d="M8 8 h42 l12 10 -12 10 H8 Z" fill="'+SCARF+'"/>'
+    + '<path d="M62 34 H24 L12 44 l12 10 h38 Z" fill="'+HOODIE+'"/></svg></span>';
+}
+function campFlag(style){
+  return '<span class="scene-el scene-flag" style="'+style+'">'
+    + '<svg viewBox="0 0 56 96" aria-hidden="true"><rect x="6" y="4" width="6" height="92" rx="3" fill="'+INDIGO+'"/>'
+    + '<path d="M12 6 Q32 0 52 10 Q32 18 12 26 Z" fill="'+SCARF+'"/></svg></span>';
+}
+function worldIcon(scene){
+  var paths = {
+    snow:'<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M12 3l-2.4 2.6M12 3l2.4 2.6M12 21l-2.4-2.6M12 21l2.4-2.6"/>',
+    forest:'<path d="M12 3 17 10h-3l4.5 6.5h-13L10 10H7Z"/><path d="M12 16.5V21"/>',
+    desert:'<circle cx="12" cy="9" r="3.6"/><path d="M12 2.5v2M5 4l1.5 1.5M19 4l-1.5 1.5M3 20q4.5-4 9 0t9 0"/>',
+    sea:'<path d="M3 9q3-3 6 0t6 0 6 0M3 15q3-3 6 0t6 0 6 0M3 21q3-3 6 0t6 0 6 0"/>',
+    mountains:'<path d="M3 20 9.5 7l3.5 5L16 8l5 12Z"/><path d="M9.5 7 11 9.4 9.6 8.8 8.4 9.6Z"/>',
+    city:'<path d="M5 21V9h5v12M10 21V4h6v17M16 21v-8h4v8M3 21h18"/><path d="M12.6 8h.8M12.6 12h.8M12.6 16h.8"/>'
+  };
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    + paths[scene] + '</svg>';
+}
 function pathSceneHTML(scene){
   var far = "", mid = "", near = "";
   if (scene === "snow"){
-    far = '<span class="scene-sun" style="right:6%;top:2%;width:46px;height:46px;opacity:.85"></span>'
-      + edgeRidge("#7E96CE", "left:0;top:1%;width:36%", false, true)
-      + edgeRidge("#7E96CE", "right:0;top:24%;width:34%", true, true)
-      + edgeRidge("#7E96CE", "left:0;top:50%;width:35%", false, true)
-      + edgeRidge("#7E96CE", "right:0;top:76%;width:36%", true, true);
+    far = '<span class="scene-sun" style="right:6%;top:2%;width:46px;height:46px;opacity:.9"></span>'
+      + cloud("left:-14px;top:5%;width:92px", 0) + cloud("right:-10px;top:31%;width:80px", -4)
+      + cloud("left:-12px;top:58%;width:86px", -7) + cloud("right:-14px;top:84%;width:92px", -2)
+      + birds("right:4%;top:13%;width:64px") + birds("left:4%;top:72%;width:58px")
+      + edgeRidge("#A9BCE2", "left:0;top:-1%;width:40%", false, true)
+      + edgeRidge("#A9BCE2", "right:0;top:47%;width:39%", true, true)
+      + edgeRidge("#7E96CE", "left:0;top:3%;width:35%", false, true)
+      + edgeRidge("#7E96CE", "right:0;top:25%;width:33%", true, true)
+      + edgeRidge("#7E96CE", "left:0;top:51%;width:34%", false, true)
+      + edgeRidge("#7E96CE", "right:0;top:77%;width:35%", true, true);
     mid = edgeHill("#B9C8EC", "right:0;top:8%;width:30%", true)
       + edgeHill("#B9C8EC", "left:0;top:34%;width:29%", false)
       + edgeHill("#B9C8EC", "right:0;top:60%;width:29%", true)
-      + edgeHill("#B9C8EC", "left:0;top:86%;width:30%", false);
-    near = sceneEl("left:2%;top:18%;width:42px;opacity:.78", pine(HOODIE, true))
-      + sceneEl("right:2%;top:44%;width:46px;opacity:.75", pine(HOODIE, true))
-      + sceneEl("left:2%;top:69%;width:42px;opacity:.78", pine(HOODIE, true))
+      + edgeHill("#B9C8EC", "left:0;top:86%;width:30%", false)
+      + sceneEl("right:7%;top:18%;width:30px;opacity:.5", pine("#3D7A8C", true))
+      + sceneEl("left:7%;top:63%;width:30px;opacity:.5", pine("#3D7A8C", true));
+    near = signpost("left:2%;top:10%;width:42px")
+      + campFlag("right:3%;top:37%;width:34px")
+      + signpost("right:2%;top:90%;width:42px")
+      + sceneEl("left:2%;top:18%;width:44px;opacity:.85", pine(HOODIE, true))
+      + sceneEl("left:9%;top:20%;width:28px;opacity:.65", pine(HOODIE, true))
+      + sceneEl("right:2%;top:46%;width:48px;opacity:.85", pine(HOODIE, true))
+      + sceneEl("left:2%;top:70%;width:44px;opacity:.85", pine(HOODIE, true))
+      + sceneEl("right:2%;top:82%;width:40px;opacity:.8", pine(HOODIE, true))
       + dots([[3,4,6,.95],[8,12,5,.8],[5,22,7,.95],[9,33,5,.75],[4,45,6,.9],[8,56,5,.8],
               [3,67,7,.95],[9,78,5,.75],[5,89,6,.9],[93,6,6,.9],[97,16,5,.8],[91,28,7,.95],
               [96,40,5,.75],[92,51,6,.9],[97,62,5,.8],[91,73,7,.95],[95,85,5,.75],[92,94,6,.9]], "snow");
   } else {
-    far = '<span class="scene-sun" style="left:6%;top:3%;width:44px;height:44px;opacity:.8"></span>'
-      + edgeHill("#6FA58C", "right:0;top:2%;width:35%", true)
-      + edgeHill("#6FA58C", "left:0;top:38%;width:34%", false)
-      + edgeHill("#6FA58C", "right:0;top:74%;width:35%", true);
+    far = '<span class="scene-sun" style="left:6%;top:3%;width:44px;height:44px;opacity:.88"></span>'
+      + cloud("right:-12px;top:7%;width:88px", -3) + cloud("left:-10px;top:44%;width:80px", -8)
+      + cloud("right:-12px;top:80%;width:86px", -5)
+      + birds("left:5%;top:17%;width:60px") + birds("right:4%;top:63%;width:56px")
+      + edgeHill("#8FBEA3", "left:0;top:-1%;width:39%", false)
+      + edgeHill("#6FA58C", "right:0;top:3%;width:34%", true)
+      + edgeHill("#6FA58C", "left:0;top:39%;width:33%", false)
+      + edgeHill("#6FA58C", "right:0;top:75%;width:34%", true);
     mid = edgeHill("#A9CBB2", "left:0;top:12%;width:29%", false)
       + edgeHill("#A9CBB2", "right:0;top:50%;width:29%", true)
-      + edgeHill("#A9CBB2", "left:0;top:84%;width:29%", false);
-    near = sceneEl("right:2%;top:20%;width:50px;opacity:.8", pine(HOODIE, false))
-      + sceneEl("left:2%;top:52%;width:54px;opacity:.82", pine(HOODIE, false))
-      + sceneEl("right:2%;top:84%;width:46px;opacity:.8", pine(HOODIE, false))
-      + dots([[6,14,6,.6],[94,34,6,.55],[5,66,6,.6],[93,90,6,.55]], "gold");
+      + edgeHill("#A9CBB2", "left:0;top:84%;width:29%", false)
+      + sceneEl("left:7%;top:27%;width:32px;opacity:.52", pine("#2E7A6B", false))
+      + sceneEl("right:7%;top:70%;width:32px;opacity:.52", pine("#2E7A6B", false));
+    near = signpost("right:2%;top:11%;width:42px")
+      + campFlag("left:3%;top:78%;width:34px")
+      + sceneEl("right:2%;top:21%;width:52px;opacity:.88", pine(HOODIE, false))
+      + sceneEl("right:10%;top:24%;width:30px;opacity:.66", pine(HOODIE, false))
+      + sceneEl("left:2%;top:52%;width:54px;opacity:.9", pine(HOODIE, false))
+      + sceneEl("left:10%;top:56%;width:30px;opacity:.66", pine(HOODIE, false))
+      + sceneEl("right:2%;top:86%;width:46px;opacity:.85", pine(HOODIE, false))
+      + dots([[6,14,6,.8],[11,30,5,.7],[94,34,6,.8],[5,66,6,.8],
+              [90,58,5,.7],[10,88,5,.7],[93,92,6,.8]], "gold firefly");
   }
   return '<div class="scene scene-'+scene+'" aria-hidden="true">'
     + '<div class="scene-layer far">'+far+'</div>'
@@ -1258,8 +1503,60 @@ function queueParallax(){
 window.addEventListener("scroll", queueParallax, { passive:true });
 window.addEventListener("resize", queueParallax);
 
+function trailMapHTML(next){
+  var here = next === -1 ? 1 : Math.floor(next / 10);
+  var stops = WORLDS.map(function(w, wi){
+    var cls = wi === here ? " here" : (wi < here ? " done" : "");
+    return '<div class="trail-stop'+cls+'"><span class="stop-dot" style="background:'+w.tint+'">'
+      + worldIcon(w.scene) + '</span><b>' + w.name.replace(" World", "") + '</b>'
+      + '<small>Days ' + w.from + '–' + w.to + '</small>'
+      + (wi === here ? '<span class="here-chip">You are here</span>' : "") + '</div>';
+  }).join("");
+  return '<section class="trail-map" aria-label="Fikra\'s trail, six worlds">'
+    + '<div class="trail-head"><span class="trail-compass" aria-hidden="true">'
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M15.5 8.5 13.4 13.4 8.5 15.5 10.6 10.6Z" fill="currentColor" stroke="none"/></svg></span>'
+    + '<div><h2>Fikra\'s trail</h2><p>Six lands, ten days each. '
+    + (next === -1 ? "Every camp on this stretch is walked."
+                   : "Today the trail is in " + WORLDS[here].name + ".")
+    + '</p></div></div>'
+    + '<div class="trail-route"><svg viewBox="0 0 600 62" preserveAspectRatio="none" aria-hidden="true">'
+    + '<path d="M9 26 C70 26 70 39 125 39 S190 26 242 26 S310 39 358 39 S425 26 475 26 S545 39 591 39"/></svg>'
+    + '<div class="trail-stops">' + stops + '</div></div></section>';
+}
+
+/* Map dots from camp to camp, measured from the real node centers so
+   the route always winds exactly through the path, on any screen. */
+function drawTrails(){
+  Array.prototype.forEach.call(document.querySelectorAll(".path"), function(pathEl){
+    var old = pathEl.querySelector(".path-trail");
+    if (old) old.parentNode.removeChild(old);
+    var nodes = pathEl.querySelectorAll(".node");
+    var box = pathEl.getBoundingClientRect();
+    if (nodes.length < 2 || !box.width) return;
+    var pts = Array.prototype.map.call(nodes, function(n){
+      var r = n.getBoundingClientRect();
+      return { x:r.left + r.width / 2 - box.left, y:r.top + r.height / 2 - box.top };
+    });
+    var d = "M" + pts[0].x.toFixed(1) + " " + pts[0].y.toFixed(1);
+    for (var i = 0; i < pts.length - 1; i++){
+      var p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      d += " C" + (p1.x + (p2.x - p0.x) / 6).toFixed(1) + " " + (p1.y + (p2.y - p0.y) / 6).toFixed(1)
+        + " " + (p2.x - (p3.x - p1.x) / 6).toFixed(1) + " " + (p2.y - (p3.y - p1.y) / 6).toFixed(1)
+        + " " + p2.x.toFixed(1) + " " + p2.y.toFixed(1);
+    }
+    pathEl.insertAdjacentHTML("afterbegin",
+      '<svg class="path-trail" width="' + box.width + '" height="' + box.height
+      + '" viewBox="0 0 ' + box.width + ' ' + box.height + '" aria-hidden="true"><path d="' + d + '"/></svg>');
+  });
+}
+var trailTimer = null;
+window.addEventListener("resize", function(){
+  clearTimeout(trailTimer);
+  trailTimer = setTimeout(drawTrails, 140);
+});
+
 function renderHome(){
-  var next = nextIndex(), html = "", pathPos = 0;
+  var next = nextIndex(), html = trailMapHTML(next), pathPos = 0;
   WORLDS.forEach(function(world, wi){
     var items = PUZZLES.map(function(p,i){ return {p:p,i:i}; })
       .filter(function(x){ return x.i + 1 >= world.from && x.i + 1 <= world.to; });
@@ -1268,6 +1565,8 @@ function renderHome(){
       + '<div class="world-label"><span class="world-pill">World '+(wi+1)+'</span><h2>'+world.name+'</h2>'
       + '<span class="world-days">Days '+world.from+'–'+world.to+'</span></div>'
       + '<p class="world-line"><span class="story-tag">A new land</span>'+world.line+'</p>'
+      + '<div class="world-marks" aria-label="Landmarks">'+world.marks.map(function(m){
+          return '<span>'+m+'</span>'; }).join("")+'</div>'
       + '<div class="path-stage">'+pathSceneHTML(world.scene)+'<div class="world-content">';
     var groups = [];
     items.forEach(function(x){
@@ -1318,6 +1617,7 @@ function renderHome(){
   }
   $("path").innerHTML = html;
   updateParallax();
+  window.requestAnimationFrame(drawTrails);
   Array.prototype.forEach.call(document.querySelectorAll(".node"), function(btn){
     btn.addEventListener("click", function(){
       var i = +btn.getAttribute("data-i"), n = nextIndex();
