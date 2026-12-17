@@ -24,8 +24,11 @@ kids product. Keep Fikra clever, stylish, and dynamic.
 
 ## Colors
 
-Indigo #2B2F7D, teal hoodie #0B7285, scarf amber #FFB51F,
-coral #E8641B, green #087A5E, raccoon grey #9AA3AD, mask #232A3A.
+Sampled directly from the Fikra image in the prototype game:
+indigo #2A2F74, fur warm grey #908787, light fur #ADA6A3,
+muzzle #D8CAC0, mask #323444, glasses #482914, hoodie #00576B,
+hoodie shadow #003F54, scarf #FBB13D, scarf shadow #D19027,
+pants #293145, shoes #F6EBDB. No other palette.
 
 Animation in the prototype: idle bounce, jump on correct, gentle shake
 on wrong, dance on lesson complete.

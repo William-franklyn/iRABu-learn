@@ -1,42 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="iRABu Learn app icon">
-  <title>iRABu Learn app icon</title><rect width="512" height="512" rx="112" fill="#2B2F7D"/><circle cx="428" cy="84" r="10" fill="#FFB51F"/><path d="M64 108 l10 22 22 10 -22 10 -10 22 -10 -22 -22 -10 22 -10 Z" fill="#E8641B"/>
+  <title>iRABu Learn app icon</title><rect width="512" height="512" rx="112" fill="#2A2F74"/><circle cx="428" cy="84" r="10" fill="#FBB13D"/><path d="M64 108 l10 22 22 10 -22 10 -10 22 -10 -22 -22 -10 22 -10 Z" fill="#FBB13D"/>
   <g transform="translate(30.7 16.7) scale(0.88)">
     <!-- ears -->
-    <path d="M128 178 L104 62 Q102 40 124 52 L206 104 Z" fill="#9AA3AD"/>
-    <path d="M384 178 L408 62 Q410 40 388 52 L306 104 Z" fill="#9AA3AD"/>
-    <path d="M132 150 L120 82 L178 116 Z" fill="#232A3A"/>
-    <path d="M380 150 L392 82 L334 116 Z" fill="#232A3A"/>
+    <path d="M128 178 L104 62 Q102 40 124 52 L206 104 Z" fill="#908787"/>
+    <path d="M384 178 L408 62 Q410 40 388 52 L306 104 Z" fill="#908787"/>
+    <path d="M132 150 L120 82 L178 116 Z" fill="#323444"/>
+    <path d="M380 150 L392 82 L334 116 Z" fill="#323444"/>
     <!-- cheek tufts -->
-    <path d="M112 262 L58 306 L122 322 L84 366 L150 360 Z" fill="#C7CDD4"/>
-    <path d="M400 262 L454 306 L390 322 L428 366 L362 360 Z" fill="#C7CDD4"/>
+    <path d="M112 262 L58 306 L122 322 L84 366 L150 360 Z" fill="#ADA6A3"/>
+    <path d="M400 262 L454 306 L390 322 L428 366 L362 360 Z" fill="#ADA6A3"/>
     <!-- face -->
-    <ellipse cx="256" cy="252" rx="152" ry="140" fill="#9AA3AD"/>
-    <path d="M226 122 Q246 92 262 118 Q278 90 292 124 Q262 106 226 122 Z" fill="#C7CDD4"/>
+    <ellipse cx="256" cy="252" rx="152" ry="140" fill="#908787"/>
+    <path d="M226 122 Q246 92 262 118 Q278 90 292 124 Q262 106 226 122 Z" fill="#ADA6A3"/>
     <!-- mask -->
-    <path d="M112 238 Q150 196 214 204 Q240 208 256 222 Q272 208 298 204 Q362 196 400 238 Q404 300 356 322 Q306 342 256 330 Q206 342 156 322 Q108 300 112 238 Z" fill="#232A3A"/>
+    <path d="M112 238 Q150 196 214 204 Q240 208 256 222 Q272 208 298 204 Q362 196 400 238 Q404 300 356 322 Q306 342 256 330 Q206 342 156 322 Q108 300 112 238 Z" fill="#323444"/>
     <!-- muzzle -->
-    <ellipse cx="256" cy="330" rx="80" ry="60" fill="#EDE8DC"/>
-    <ellipse cx="256" cy="312" rx="26" ry="18" fill="#1B2130"/>
-    <path d="M228 356 Q256 376 288 352" fill="none" stroke="#1B2130" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="256" cy="330" rx="80" ry="60" fill="#D8CAC0"/>
+    <ellipse cx="256" cy="312" rx="26" ry="18" fill="#1E2230"/>
+    <path d="M228 356 Q256 376 288 352" fill="none" stroke="#1E2230" stroke-width="7" stroke-linecap="round"/>
     <!-- eyes -->
     <circle cx="196" cy="256" r="30" fill="#FFFFFF"/>
     <circle cx="316" cy="256" r="30" fill="#FFFFFF"/>
-    <circle cx="200" cy="260" r="16" fill="#5B3A14"/>
-    <circle cx="312" cy="260" r="16" fill="#5B3A14"/>
-    <circle cx="200" cy="260" r="8" fill="#14100B"/>
-    <circle cx="312" cy="260" r="8" fill="#14100B"/>
+    <circle cx="200" cy="260" r="16" fill="#482914"/>
+    <circle cx="312" cy="260" r="16" fill="#482914"/>
+    <circle cx="200" cy="260" r="8" fill="#1E2230"/>
+    <circle cx="312" cy="260" r="8" fill="#1E2230"/>
     <circle cx="206" cy="252" r="5" fill="#FFFFFF"/>
     <circle cx="318" cy="252" r="5" fill="#FFFFFF"/>
     <!-- tortoiseshell glasses -->
-    <circle cx="196" cy="254" r="60" fill="#FFFFFF" fill-opacity="0.07" stroke="#A85B08" stroke-width="15"/>
-    <circle cx="316" cy="254" r="60" fill="#FFFFFF" fill-opacity="0.07" stroke="#A85B08" stroke-width="15"/>
-    <path d="M256 240 Q256 226 256 240" stroke="#A85B08" stroke-width="13" stroke-linecap="round"/>
-    <path d="M252 238 L260 238" stroke="#A85B08" stroke-width="13" stroke-linecap="round"/>
-    <path d="M138 238 L104 222" stroke="#A85B08" stroke-width="12" stroke-linecap="round"/>
-    <path d="M374 238 L408 222" stroke="#A85B08" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="196" cy="254" r="60" fill="#FFFFFF" fill-opacity="0.07" stroke="#482914" stroke-width="15"/>
+    <circle cx="316" cy="254" r="60" fill="#FFFFFF" fill-opacity="0.07" stroke="#482914" stroke-width="15"/>
+    <path d="M256 240 Q256 226 256 240" stroke="#482914" stroke-width="13" stroke-linecap="round"/>
+    <path d="M252 238 L260 238" stroke="#482914" stroke-width="13" stroke-linecap="round"/>
+    <path d="M138 238 L104 222" stroke="#482914" stroke-width="12" stroke-linecap="round"/>
+    <path d="M374 238 L408 222" stroke="#482914" stroke-width="12" stroke-linecap="round"/>
   </g>
-  <path d="M96 512 Q110 424 196 402 L316 402 Q402 424 416 512 Z" fill="#0B7285"/>
-  <path d="M150 402 Q256 452 362 402 L362 438 Q256 486 150 438 Z" fill="#FFB51F"/>
-  <path d="M306 430 L352 430 L340 512 L292 512 Z" fill="#FFB51F"/>
-  <path d="M306 430 L352 430 L348 462 L300 462 Z" fill="#E09A00"/>
+  <path d="M96 512 Q110 424 196 402 L316 402 Q402 424 416 512 Z" fill="#00576B"/>
+  <path d="M150 402 Q256 452 362 402 L362 438 Q256 486 150 438 Z" fill="#FBB13D"/>
+  <path d="M306 430 L352 430 L340 512 L292 512 Z" fill="#FBB13D"/>
+  <path d="M306 430 L352 430 L348 462 L300 462 Z" fill="#D19027"/>
 </svg>
