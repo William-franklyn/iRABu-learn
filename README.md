@@ -32,6 +32,10 @@ The long-term goal is a global education platform for everyone. iRABu.com is the
 
 Early idea stage. Nothing here is final.
 
+## Prototype
+
+A playable web prototype lives in [prototype/index.html](prototype/index.html). Open that file in a browser to try the 15-day reasoning lesson path with Fikra. Progress is session only in this prototype.
+
 ## Plan
 
 - Build a small prototype with about 20 reasoning puzzles.
