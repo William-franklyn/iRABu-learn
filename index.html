@@ -53,8 +53,7 @@
      raccoon, cropped to his head, with no frame at all. His image
      background is the same indigo as the bar, so it is just him.
      Streak, XP, scenery and sound live on the right. */
-  .statsbar{position:sticky;top:0;z-index:40;background:#2A2F74;color:#fff;
-    box-shadow:0 4px 0 #00576B}
+  .statsbar{position:sticky;top:0;z-index:40;background:#2A2F74;color:#fff}
   .statsbar-in{height:66px;padding:0 20px;display:flex;align-items:center;gap:10px;max-width:1360px;margin:0 auto}
   .brand{flex:none;margin-right:auto;width:58px;height:60px;padding:0;position:relative;overflow:hidden;
     border:0;border-radius:0;background:none;box-shadow:none;transition:transform .07s}
@@ -223,7 +222,7 @@
   .node{width:94px;height:84px;border:0;border-radius:50%;display:grid;place-items:center;color:#fff;position:relative;
     transition:transform .07s,box-shadow .07s,filter .15s}
   .node::before{content:"";position:absolute;left:18%;right:18%;top:9px;height:12px;border-radius:999px;
-    background:rgba(255,255,255,.28);pointer-events:none}
+    background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.08));pointer-events:none}
   .node svg{width:38px;height:38px;position:relative}
   .node:hover{filter:brightness(1.07)}
   .node:active{transform:translateY(7px)}
@@ -239,6 +238,7 @@
   @keyframes nodeBounce{0%{transform:translateY(0) scale(1,1)}12%{transform:translateY(-9px) scale(.98,1.03)}24%{transform:translateY(2px) scale(1.04,.96)}36%,100%{transform:translateY(0) scale(1,1)}}
   .node.upnext{background:var(--upnext);border:3px solid var(--upnext-line);box-shadow:0 9px 0 var(--upnext-edge);color:var(--upnext-ink)}
   .node.upnext:active{box-shadow:0 2px 0 var(--upnext-edge)}
+  .node.locked svg,.node.upnext svg{filter:drop-shadow(0 1.5px 0 rgba(255,255,255,.65))}
   @keyframes ringpulse{0%{transform:scale(.92);opacity:.95}70%{transform:scale(1.14);opacity:0}100%{transform:scale(1.14);opacity:0}}
   @keyframes bob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-7px)}}
   .start-bubble{position:absolute;top:-42px;left:50%;transform:translateX(-50%);background:#FBB13D;color:#003F54;
@@ -480,7 +480,7 @@
   body.in-lesson .tabbar{display:none}
 
   @media (min-width:1024px){
-    .tabbar{position:fixed;left:0;top:70px;bottom:0;width:228px;border-right:3px solid var(--line);
+    .tabbar{position:fixed;left:0;top:66px;bottom:0;width:228px;border-right:3px solid var(--line);
       padding:28px 16px 20px;display:flex;flex-direction:column;gap:10px}
     .tab{flex-direction:row;gap:14px;width:100%;min-height:60px;padding:10px 14px;border-radius:18px;font-size:15.5px;text-align:left}
     .tab .tab-ic{width:32px;height:32px}
@@ -874,7 +874,9 @@ function nextIndex(){ for (var i=0;i<PUZZLES.length;i++) if (!state.done[i]) ret
 var ICONS = {
   star:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>',
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>',
-  lock:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5a5 5 0 0 0-5 5V10H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V12a2 2 0 0 0-2-2h-1V7.5a5 5 0 0 0-5-5Zm-3 7.5V7.5a3 3 0 1 1 6 0V10H9Z"/></svg>',
+  /* a little glossy: a soft shine swept across the lock body and a
+     glint on the shackle, so locked days still feel like treasure */
+  lock:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5a5 5 0 0 0-5 5V10H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V12a2 2 0 0 0-2-2h-1V7.5a5 5 0 0 0-5-5Zm-3 7.5V7.5a3 3 0 1 1 6 0V10H9Z"/><path d="M6.4 11 Q9 9.8 11.6 10.1 L8.2 21.2 Q6 21.4 5.6 19.4 Z" fill="#FFFFFF" opacity=".42"/><path d="M13.4 10.2 Q15 10.2 16.2 10.6 L12.8 21.3 L10.6 21.3 Z" fill="#FFFFFF" opacity=".18"/><circle cx="9" cy="4.9" r="1.35" fill="#FFFFFF" opacity=".75"/></svg>',
   trophy:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3h14v2h3v3a5 5 0 0 1-5 5h-.4A6 6 0 0 1 13 16.9V19h3v2.5H8V19h3v-2.1A6 6 0 0 1 7.4 13H7a5 5 0 0 1-5-5V5h3V3Zm-1 4.5V8a3 3 0 0 0 3 3h.1A9 9 0 0 1 7 7.5H4Zm16 0h-3c0 1.2-.1 2.4-.1 3.5h.1a3 3 0 0 0 3-3v-.5Z"/></svg>',
   flame:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ff7a1a" d="M12 2.5c.8 3.4-.6 4.9-2 6.6C8.7 10.7 7.5 12 7.5 14a4.5 4.5 0 0 0 9 0c0-1.2-.5-2.2-1.2-3.2-.3 1-.9 1.7-1.8 2.2.4-3.6.2-7.4-1.5-10.5Z"/><path fill="#ffb51f" d="M12 21.5a2.8 2.8 0 0 1-2.8-2.8c0-1.5 1-2.4 1.7-3.4.5-.7.9-1.4 1.1-2.3.9.8 2.8 2.6 2.8 5.7A2.8 2.8 0 0 1 12 21.5Z"/></svg>',
   bolt:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffb51f" stroke="#e09a00" stroke-width="1.2" stroke-linejoin="round" d="M13.2 2 4.8 13.4h5.4L8.8 22l8.4-11.4h-5.4L13.2 2Z"/></svg>',
