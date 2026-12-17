@@ -128,7 +128,10 @@
     padding:7px 15px;box-shadow:0 4px 0 #D19027;white-space:nowrap}
   .world-label h2{margin:0;font-size:27px;font-weight:700;letter-spacing:-.01em}
   .world-label .world-days{margin-left:auto;color:var(--muted);font-weight:900;font-size:14px;white-space:nowrap}
-  .world-line{margin:7px 4px 0;color:var(--muted);font-weight:700;font-size:15px;line-height:1.5}
+  .world-line{margin:9px 4px 0;color:var(--muted);font-weight:700;font-size:15.5px;line-height:1.55;max-width:62ch}
+  .story-tag{display:inline-block;vertical-align:2px;margin-right:8px;background:#2A2F74;color:#FBB13D;
+    font-size:11px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;border-radius:999px;
+    padding:4px 11px;box-shadow:0 3px 0 #00576B}
   .path-stage{position:relative;overflow:hidden;border-radius:32px;border:3px solid var(--line);
     box-shadow:0 6px 0 var(--line);margin-top:16px;background:var(--surface)}
   body.scenery-off .scene{display:none}
@@ -150,11 +153,15 @@
   .scene-forest{background:linear-gradient(180deg,#BFE3DC 0%,#D8EFE2 34%,#EAF6E9 70%,#DDEED6 100%)}
   .scene-desert{background:linear-gradient(180deg,#F7DFB4 0%,#FAEBC8 55%,#F3D69B 100%)}
   .scene-sea{background:linear-gradient(180deg,#BFD9F2 0%,#A8D2E8 42%,#7FB8D4 100%)}
+  .scene-mountains{background:linear-gradient(180deg,#C3CFF2 0%,#DDE5FA 52%,#EFF3FF 100%)}
+  .scene-city{background:linear-gradient(180deg,#CFC6EE 0%,#E8D3C2 58%,#F7DFB4 100%)}
   @media (prefers-color-scheme: dark){
     .scene-snow{background:linear-gradient(180deg,#232C5E 0%,#1D2650 45%,#26305F 100%)}
     .scene-forest{background:linear-gradient(180deg,#123A3A 0%,#14332E 55%,#17302A 100%)}
     .scene-desert{background:linear-gradient(180deg,#3D3050 0%,#4A3752 55%,#54405A 100%)}
     .scene-sea{background:linear-gradient(180deg,#1B2C5C 0%,#14365A 55%,#0E3D56 100%)}
+    .scene-mountains{background:linear-gradient(180deg,#20275A 0%,#232C5E 55%,#28325F 100%)}
+    .scene-city{background:linear-gradient(180deg,#211D4D 0%,#2C2454 58%,#3A2C54 100%)}
   }
   .scene-layer{position:absolute;left:0;right:0;top:-56px;bottom:-56px;will-change:transform}
   .scene-layer.far{transform:translateY(calc(var(--par,0) * 12px))}
@@ -175,12 +182,13 @@
   .journey-ahead > p{margin:7px 4px 0;color:var(--muted);font-weight:700;font-size:15px;line-height:1.5}
   .ahead-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
   .ahead-card{position:relative;overflow:hidden;border-radius:26px;border:3px solid var(--line);
-    box-shadow:0 6px 0 var(--line);min-height:190px;background:var(--surface)}
+    box-shadow:0 6px 0 var(--line);min-height:226px;background:var(--surface)}
   .ahead-tag{position:absolute;left:14px;right:14px;bottom:14px;z-index:2;background:var(--surface);
     border:2px solid var(--line);border-radius:17px;padding:10px 14px;box-shadow:0 4px 0 var(--line);
     display:flex;align-items:center;gap:10px}
   .ahead-tag b{display:block;font-family:"Fredoka","Nunito",ui-rounded,system-ui,sans-serif;font-size:16.5px;font-weight:700;line-height:1.15}
   .ahead-tag small{color:var(--muted);font-weight:800;font-size:12px}
+  .ahead-tag .ahead-story{display:block;margin-top:4px;color:var(--muted);font-weight:700;font-size:12.5px;line-height:1.4}
   .ahead-tag .ahead-lock{margin-left:auto;width:34px;height:34px;flex:none;border-radius:50%;
     background:var(--locked);color:var(--locked-ink);display:grid;place-items:center;box-shadow:0 3px 0 var(--locked-edge)}
   .ahead-tag .ahead-lock svg{width:17px;height:17px}
@@ -998,37 +1006,34 @@ function renderStats(pop){
 }
 
 /* ================= worlds =================
-   One world per 10 days, a traveler journey: snow, forest, desert,
-   sea, and onward in the full 90. This prototype walks all of the
-   snow and the first five days of the forest, so desert and sea wait
-   ahead as locked scenery, with no invented puzzles. */
+   The adventure changes after a set time: each world lasts 10 days,
+   snow, forest, desert, sea, mountains, city, then the road repeats
+   and extends. A short story label greets every new land. This
+   prototype walks all of the snow and the first five days of the
+   forest, so the later worlds wait ahead as locked scenery, with no
+   invented puzzles. */
 var WORLDS = [
-  { name:"Snow World",   scene:"snow",   from:1,  to:10, line:"The journey begins in the snow. Ten days, one question at a time." },
-  { name:"Forest World", scene:"forest", from:11, to:20, line:"Into the trees. This prototype walks the first five days of the forest." },
-  { name:"Desert World", scene:"desert", from:21, to:30, line:"" },
-  { name:"Sea World",    scene:"sea",    from:31, to:40, line:"" }
+  { name:"Snow World",      scene:"snow",      from:1,  to:10, line:"You and Fikra arrive where the trail turns white. Ten days in the snow, one question at a time." },
+  { name:"Forest World",    scene:"forest",    from:11, to:20, line:"The snow melts behind you, and Fikra leads the way into the trees. This prototype walks the first five days of the forest." },
+  { name:"Desert World",    scene:"desert",    from:21, to:30, line:"Dunes ahead, and Fikra already has his scarf up against the sun." },
+  { name:"Sea World",       scene:"sea",       from:31, to:40, line:"The trail ends at the water. A little boat is waiting for you both." },
+  { name:"Mountains World", scene:"mountains", from:41, to:50, line:"Higher now, past the clouds, one careful step at a time." },
+  { name:"City World",      scene:"city",      from:51, to:60, line:"Lights, streets, and a hundred new questions on every corner." }
 ];
 var INDIGO = "#2A2F74", HOODIE = "#00576B", SCARF = "#FBB13D";
 
 function sceneEl(style, inner){ return '<span class="scene-el" style="'+style+'">'+inner+'</span>'; }
 function pine(c, snowy){
-  return '<svg viewBox="0 0 120 204" aria-hidden="true">'
-    + '<ellipse cx="60" cy="194" rx="52" ry="9" fill="#FFFFFF" opacity=".65"/>'
-    + '<rect x="54" y="168" width="12" height="28" rx="4" fill="'+INDIGO+'"/>'
-    + '<path d="M60 4 L100 72 H79 L109 128 H84 L114 176 H6 L36 128 H11 L41 72 H20 Z" fill="'+c+'"/>'
-    + (snowy ? '<path d="M60 4 L82 42 Q60 32 38 42 Z M41 72 Q60 62 79 72 L72 84 Q60 77 48 84 Z M36 128 Q60 117 84 128 L76 141 Q60 133 44 141 Z" fill="#FFFFFF"/>' : "")
+  return '<svg viewBox="0 0 80 140" aria-hidden="true">'
+    + '<rect x="36" y="112" width="8" height="24" rx="3" fill="'+INDIGO+'"/>'
+    + '<path d="M40 4 L74 118 H6 Z" fill="'+c+'"/>'
+    + (snowy ? '<path d="M40 4 L54 34 Q40 26 26 34 Z" fill="#FFFFFF"/>' : "")
     + '</svg>';
 }
 function leafTree(c){
-  return '<svg viewBox="0 0 150 200" aria-hidden="true">'
-    + '<ellipse cx="75" cy="192" rx="58" ry="9" fill="'+HOODIE+'" opacity=".22"/>'
-    + '<path d="M69 196 L73 118 H65 L44 92 L52 84 L72 104 L75 70 L82 70 L84 104 L108 82 L115 91 L84 120 L86 196 Z" fill="'+INDIGO+'"/>'
-    + '<circle cx="42" cy="72" r="34" fill="'+c+'"/><circle cx="108" cy="68" r="36" fill="'+c+'"/>'
-    + '<circle cx="75" cy="42" r="42" fill="'+c+'"/><circle cx="75" cy="86" r="34" fill="'+c+'"/></svg>';
-}
-function bush(c){
-  return '<svg viewBox="0 0 140 64" aria-hidden="true"><circle cx="34" cy="42" r="26" fill="'+c+'"/>'
-    + '<circle cx="72" cy="30" r="30" fill="'+c+'"/><circle cx="108" cy="44" r="24" fill="'+c+'"/></svg>';
+  return '<svg viewBox="0 0 100 150" aria-hidden="true">'
+    + '<rect x="46" y="88" width="9" height="58" rx="4" fill="'+INDIGO+'"/>'
+    + '<circle cx="50" cy="52" r="44" fill="'+c+'"/></svg>';
 }
 function cactus(c){
   return '<svg viewBox="0 0 110 170" aria-hidden="true"><path d="M44 170 V34 a11 11 0 0 1 22 0 V66 h14 V44 a9 9 0 0 1 18 0 v34 a10 10 0 0 1 -10 10 H66 v82 Z M44 96 H24 a10 10 0 0 1 -10 -10 V58 a9 9 0 0 1 18 0 v20 h12 Z" fill="'+c+'"/></svg>';
@@ -1047,69 +1052,74 @@ function waves(c, style){
   return '<span class="scene-hills" style="'+style+'"><svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">'
     + '<path d="M0 120 V56 Q62 14 125 56 T250 56 T375 56 T500 56 T625 56 T750 56 T875 56 T1000 56 V120 Z" fill="'+c+'"/></svg></span>';
 }
+function peaks(c, style){
+  return '<span class="scene-hills" style="'+style+'"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">'
+    + '<path d="M0 300 L170 90 L300 210 L470 30 L640 200 L790 70 L1000 240 V300 Z" fill="'+c+'"/>'
+    + '<path d="M470 30 L522 84 L492 74 L470 92 L448 72 L420 82 Z M170 90 L208 132 L184 124 L168 138 L150 122 L132 130 Z M790 70 L828 112 L804 104 L788 120 L770 102 L752 110 Z" fill="#FFFFFF"/></svg></span>';
+}
+function cityscape(c, style, lit){
+  var windows = "";
+  [[58,150],[92,190],[58,230],[196,90],[232,130],[196,180],[232,225],[340,160],[376,205],[340,250],
+   [492,70],[530,115],[492,165],[530,215],[492,260],[616,140],[650,185],[616,235],[752,100],[786,150],
+   [752,205],[786,250],[918,170],[918,225]].forEach(function(w){
+    windows += '<rect x="'+w[0]+'" y="'+w[1]+'" width="17" height="22" rx="3" fill="'+SCARF+'"/>';
+  });
+  return '<span class="scene-hills" style="'+style+'"><svg viewBox="0 0 1000 320" preserveAspectRatio="none" aria-hidden="true">'
+    + '<path d="M0 320 V180 h36 V120 h92 v60 h34 V60 h104 v90 h36 V130 h96 v50 h38 V36 h112 v104 h38 V110 h98 v70 h36 V72 h104 v88 h34 V140 h92 v180 Z" fill="'+c+'"/>'
+    + (lit ? windows : "") + '</svg></span>';
+}
 function dots(list, gold){
   return list.map(function(d, i){
     return '<span class="scene-dot'+(gold ? " gold" : "")+'" style="left:'+d[0]+'%;top:'+d[1]+'%;width:'+d[2]
       + 'px;height:'+d[2]+'px;opacity:'+d[3]+';animation-delay:'+(i * .55)+'s"></span>';
   }).join("");
 }
-function placed(list, make){
-  return list.map(function(t){
-    /* negative hugs the left edge, positive the right, both cropped a little */
-    return sceneEl((t[0] < 0 ? "left:"+t[0]+"px" : "right:"+(-t[0])+"px")
-      + ";top:"+t[1]+"%;width:"+t[2]+"px;opacity:"+t[3], make(t));
-  }).join("");
-}
 
-/* Three soft layers per world. Far drifts least, near drifts most,
-   and everything stays at the edges so the path reads first. */
+/* Clean flat shapes, three quiet layers, lots of calm negative space.
+   A world is a sky, one or two silhouettes, and a small accent or two.
+   Nothing detailed, nothing busy: the path is the picture. */
 function sceneHTML(scene){
   var far = "", mid = "", near = "";
   if (scene === "snow"){
-    far = '<span class="scene-sun" style="right:9%;top:3.5%;width:62px;height:62px;opacity:.75"></span>'
-      + hills(INDIGO, "top:6%;height:150px;opacity:.10")
-      + placed([[-6,15,74,.16],[14,26,66,.15],[-14,42,70,.16],[4,56,62,.14],[-4,72,72,.16],[16,86,66,.15]],
-          function(){ return pine(INDIGO, true); });
-    mid = hills("#FFFFFF", "top:36%;height:170px;opacity:.5")
-      + hills("#FFFFFF", "top:68%;height:170px;opacity:.55")
-      + placed([[8,10,104,.27],[-16,24,112,.28],[18,40,100,.26],[-8,54,110,.28],[10,70,104,.27],[-18,84,112,.28]],
-          function(){ return pine(HOODIE, true); });
-    near = hills("#FFFFFF", "bottom:-30px;height:190px;opacity:.9")
-      + placed([[-34,4,142,.4],[38,19,128,.38],[-40,34,148,.42],[34,49,132,.38],[-36,64,144,.42],[40,79,130,.38],[-30,91,140,.4]],
-          function(){ return pine(HOODIE, true); })
-      + dots([[14,6,9,.95],[34,11,7,.8],[58,5,8,.9],[82,13,7,.85],[22,20,7,.8],[70,22,9,.95],[44,28,6,.75],
-              [10,34,8,.9],[88,36,7,.8],[30,43,9,.95],[62,46,7,.8],[16,54,7,.85],[78,58,9,.95],[40,63,6,.75],
-              [24,72,8,.9],[66,74,7,.8],[90,80,8,.9],[12,86,7,.8],[52,89,9,.95],[80,94,7,.85]], false);
+    /* a mountainous snow region: indigo ranges, white drifts, one sun */
+    far = '<span class="scene-sun" style="right:10%;top:3%;width:54px;height:54px;opacity:.85"></span>'
+      + peaks(INDIGO, "top:4%;height:230px;opacity:.15")
+      + peaks(INDIGO, "top:52%;height:210px;opacity:.10");
+    mid = hills("#FFFFFF", "top:27%;height:180px;opacity:.7")
+      + hills("#FFFFFF", "top:76%;height:180px;opacity:.75");
+    near = peaks(HOODIE, "bottom:-36px;height:200px;opacity:.18")
+      + sceneEl("left:5%;top:18%;width:46px;opacity:.55", pine(HOODIE, true))
+      + sceneEl("right:6%;top:63%;width:52px;opacity:.5", pine(HOODIE, true))
+      + dots([[18,9,7,.9],[58,6,6,.75],[84,15,7,.85],[30,38,6,.7],[74,44,7,.85],
+              [14,58,6,.75],[52,70,7,.9],[86,82,6,.75],[36,90,7,.85]], false);
   } else if (scene === "forest"){
-    far = '<span class="scene-sun" style="left:8%;top:4%;width:58px;height:58px;opacity:.7"></span>'
-      + hills(HOODIE, "top:8%;height:150px;opacity:.12")
-      + placed([[6,16,84,.16],[-12,36,78,.15],[12,58,84,.16],[-6,80,80,.15]],
-          function(){ return pine(INDIGO, false); });
-    mid = hills(HOODIE, "top:44%;height:170px;opacity:.13")
-      + placed([[-14,8,124,.27],[16,28,108,.26],[-10,50,126,.28],[12,72,112,.26],[-16,90,120,.27]],
-          function(t){ return t[2] > 115 ? leafTree(HOODIE) : pine(HOODIE, false); });
-    near = hills(HOODIE, "bottom:-34px;height:180px;opacity:.2")
-      + placed([[36,2,150,.4],[-42,20,142,.42],[40,40,148,.4],[-38,60,146,.42],[36,80,150,.4]],
-          function(){ return leafTree(HOODIE); })
-      + placed([[-8,13,110,.34],[10,34,100,.32],[-6,55,112,.34],[8,74,104,.32],[-10,94,110,.34]],
-          function(){ return bush(HOODIE); })
-      + dots([[20,9,7,.65],[64,6,6,.55],[84,16,7,.6],[34,24,6,.5],[72,32,7,.65],[14,42,6,.55],
-              [56,48,7,.6],[88,56,6,.5],[26,64,7,.65],[68,72,6,.55],[42,84,7,.6],[82,92,6,.55]], true);
+    far = '<span class="scene-sun" style="left:9%;top:4%;width:52px;height:52px;opacity:.8"></span>'
+      + hills(HOODIE, "top:10%;height:180px;opacity:.13");
+    mid = hills(HOODIE, "top:50%;height:190px;opacity:.17")
+      + sceneEl("right:6%;top:22%;width:76px;opacity:.4", leafTree(HOODIE));
+    near = hills(HOODIE, "bottom:-36px;height:190px;opacity:.22")
+      + sceneEl("left:5%;top:38%;width:84px;opacity:.48", leafTree(HOODIE))
+      + sceneEl("right:7%;top:74%;width:50px;opacity:.5", pine(HOODIE, false))
+      + dots([[26,14,6,.55],[70,34,6,.5],[40,66,6,.55],[82,88,6,.5]], true);
   } else if (scene === "desert"){
-    far = '<span class="scene-sun" style="right:12%;top:10%;width:66px;height:66px;opacity:.9"></span>'
-      + hills(SCARF, "bottom:34%;height:120px;opacity:.35");
-    mid = hills(SCARF, "bottom:12%;height:130px;opacity:.5")
-      + sceneEl("left:8%;bottom:26%;width:56px;opacity:.3", cactus(HOODIE));
-    near = hills(SCARF, "bottom:-36px;height:130px;opacity:.72")
-      + sceneEl("right:7%;bottom:8%;width:82px;opacity:.45", cactus(HOODIE))
-      + sceneEl("left:16%;bottom:2%;width:96px;opacity:.3", bush(INDIGO));
+    far = '<span class="scene-sun" style="right:13%;top:11%;width:60px;height:60px;opacity:.9"></span>';
+    mid = hills(SCARF, "bottom:26%;height:140px;opacity:.38");
+    near = hills(SCARF, "bottom:-36px;height:140px;opacity:.65")
+      + sceneEl("left:9%;bottom:38%;width:54px;opacity:.5", cactus(HOODIE));
+  } else if (scene === "sea"){
+    far = '<span class="scene-sun" style="left:12%;top:10%;width:54px;height:54px;opacity:.85"></span>';
+    mid = waves(HOODIE, "bottom:24%;height:100px;opacity:.26")
+      + sceneEl("right:11%;bottom:42%;width:116px;opacity:.95", sailboat());
+    near = waves(HOODIE, "bottom:-26px;height:110px;opacity:.44");
+  } else if (scene === "mountains"){
+    far = '<span class="scene-sun" style="right:14%;top:9%;width:52px;height:52px;opacity:.8"></span>'
+      + peaks(INDIGO, "bottom:32%;height:190px;opacity:.22");
+    mid = peaks(INDIGO, "bottom:12%;height:190px;opacity:.38");
+    near = peaks(HOODIE, "bottom:-44px;height:170px;opacity:.48");
   } else {
-    far = '<span class="scene-sun" style="left:11%;top:9%;width:60px;height:60px;opacity:.85"></span>'
-      + waves(HOODIE, "bottom:38%;height:90px;opacity:.18");
-    mid = waves(HOODIE, "bottom:18%;height:100px;opacity:.3")
-      + sceneEl("right:10%;bottom:34%;width:128px;opacity:.92", sailboat());
-    near = waves(HOODIE, "bottom:-24px;height:110px;opacity:.48")
-      + dots([[16,18,7,.8],[42,12,6,.7],[74,20,7,.8],[28,34,6,.65],[62,42,7,.75]], false);
+    far = '<span class="scene-sun" style="left:13%;top:11%;width:50px;height:50px;opacity:.85"></span>';
+    mid = cityscape(HOODIE, "bottom:14%;height:185px;opacity:.3", false);
+    near = cityscape(INDIGO, "bottom:-34px;height:195px;opacity:.68", true);
   }
   return '<div class="scene scene-'+scene+'" aria-hidden="true">'
     + '<div class="scene-layer far">'+far+'</div>'
@@ -1147,7 +1157,7 @@ function renderHome(){
     html += '<section class="world" aria-label="'+world.name+', days '+world.from+' to '+world.to+'">'
       + '<div class="world-label"><span class="world-pill">World '+(wi+1)+'</span><h2>'+world.name+'</h2>'
       + '<span class="world-days">Days '+world.from+'–'+world.to+'</span></div>'
-      + '<p class="world-line">'+world.line+'</p>'
+      + '<p class="world-line"><span class="story-tag">A new land</span>'+world.line+'</p>'
       + '<div class="path-stage">'+sceneHTML(world.scene)+'<div class="world-content">';
     var groups = [];
     items.forEach(function(x){
@@ -1186,12 +1196,12 @@ function renderHome(){
   var ahead = WORLDS.filter(function(w){ return w.from > PUZZLES.length; });
   if (ahead.length){
     html += '<section class="journey-ahead" aria-label="Worlds ahead"><h2>The journey ahead</h2>'
-      + '<p>Every 10 days, a new world. Desert and sea are waiting in the full 90 days.</p>'
+      + '<p>Every 10 days the land changes: desert, sea, mountains, city, then the road repeats and extends through the full 90 days.</p>'
       + '<div class="ahead-grid">'
       + ahead.map(function(w){
           return '<div class="ahead-card">'+sceneHTML(w.scene)
             + '<div class="ahead-tag"><span><b>'+w.name+'</b><small>World '+(WORLDS.indexOf(w)+1)
-            + ' · Days '+w.from+'–'+w.to+'</small></span>'
+            + ' · Days '+w.from+'–'+w.to+'</small><span class="ahead-story">'+w.line+'</span></span>'
             + '<span class="ahead-lock" aria-hidden="true">'+ICONS.lock+'</span></div></div>';
         }).join("")
       + '</div></section>';
