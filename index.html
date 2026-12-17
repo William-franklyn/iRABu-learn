@@ -50,15 +50,15 @@
 
   /* ---------- brand + top stats ----------
      Slim indigo bar. Top left is only Fikra himself: the exact in-game
-     raccoon, cropped to his head, in a scarf-yellow ring on a hard
-     hoodie-teal edge. Streak, XP and sound live on the right. */
+     raccoon, cropped to his head, with no frame at all. His image
+     background is the same indigo as the bar, so it is just him.
+     Streak, XP, scenery and sound live on the right. */
   .statsbar{position:sticky;top:0;z-index:40;background:#2A2F74;color:#fff;
     box-shadow:0 4px 0 #00576B}
   .statsbar-in{height:66px;padding:0 20px;display:flex;align-items:center;gap:10px;max-width:1360px;margin:0 auto}
-  .brand{flex:none;margin-right:auto;width:52px;height:52px;padding:0;position:relative;overflow:hidden;
-    border-radius:50%;border:3px solid #FBB13D;background:#2A2F74;box-shadow:0 4px 0 #00576B;
-    transition:transform .07s,box-shadow .07s}
-  .brand:active{transform:translateY(3px);box-shadow:0 1px 0 #00576B}
+  .brand{flex:none;margin-right:auto;width:58px;height:60px;padding:0;position:relative;overflow:hidden;
+    border:0;border-radius:0;background:none;box-shadow:none;transition:transform .07s}
+  .brand:active{transform:translateY(3px)}
   .brand:focus-visible{outline:3px solid #FBB13D;outline-offset:3px}
   .brand img{position:absolute;width:238%;max-width:none;height:auto;left:-69%;top:-30%;pointer-events:none}
   .stat{display:flex;align-items:center;gap:6px;font-weight:900;font-size:18px;min-height:42px;
@@ -149,12 +149,12 @@
   .path{position:relative;padding:54px 0 8px;display:flex;flex-direction:column;align-items:center;gap:24px}
 
   .scene{position:absolute;inset:0;pointer-events:none}
-  .scene-snow{background:linear-gradient(180deg,#C9D6F6 0%,#E3EBFF 26%,#F2F6FF 62%,#FFFFFF 100%)}
-  .scene-forest{background:linear-gradient(180deg,#BFE3DC 0%,#D8EFE2 34%,#EAF6E9 70%,#DDEED6 100%)}
-  .scene-desert{background:linear-gradient(180deg,#F7DFB4 0%,#FAEBC8 55%,#F3D69B 100%)}
-  .scene-sea{background:linear-gradient(180deg,#BFD9F2 0%,#A8D2E8 42%,#7FB8D4 100%)}
-  .scene-mountains{background:linear-gradient(180deg,#C3CFF2 0%,#DDE5FA 52%,#EFF3FF 100%)}
-  .scene-city{background:linear-gradient(180deg,#CFC6EE 0%,#E8D3C2 58%,#F7DFB4 100%)}
+  .scene-snow{background:linear-gradient(180deg,#93A8DC 0%,#B9C8EC 30%,#DCE6F8 66%,#EEF3FD 100%)}
+  .scene-forest{background:linear-gradient(180deg,#8FBCA9 0%,#B4D6C2 36%,#DCEBDA 74%,#E6F0DC 100%)}
+  .scene-desert{background:linear-gradient(180deg,#EFC98E 0%,#F6DCAC 55%,#EFD09A 100%)}
+  .scene-sea{background:linear-gradient(180deg,#93B8DE 0%,#8FBCDD 42%,#5E97BC 100%)}
+  .scene-mountains{background:linear-gradient(180deg,#8B9CD2 0%,#B4C1E6 52%,#DCE4F6 100%)}
+  .scene-city{background:linear-gradient(180deg,#9A8CC8 0%,#C9A9B4 58%,#EFC98E 100%)}
   @media (prefers-color-scheme: dark){
     .scene-snow{background:linear-gradient(180deg,#232C5E 0%,#1D2650 45%,#26305F 100%)}
     .scene-forest{background:linear-gradient(180deg,#123A3A 0%,#14332E 55%,#17302A 100%)}
@@ -171,7 +171,24 @@
   .scene-el svg{width:100%;height:auto;display:block}
   .scene-hills{position:absolute;left:0;width:100%;line-height:0}
   .scene-hills svg{width:100%;height:100%;display:block}
-  .scene-sun{position:absolute;border-radius:50%;background:#FBB13D;box-shadow:0 0 0 16px rgba(251,177,61,.22)}
+  .scene-sun{position:absolute;border-radius:50%;background:radial-gradient(circle at 42% 40%,#FFD98A,#FBB13D 68%);
+    box-shadow:0 0 44px 20px rgba(251,177,61,.34)}
+  .scene-haze{position:absolute;left:0;right:0;height:110px;pointer-events:none;
+    background:linear-gradient(180deg,transparent,rgba(255,255,255,.55),transparent)}
+  /* Scenery lives at the edges only. A calm solid trail runs down the
+     center of every world, so no mountain, wave or snowfall ever
+     crosses a lesson node, day 1 to day 15. */
+  .path-stage .scene::after{content:"";position:absolute;top:0;bottom:0;left:50%;
+    transform:translateX(-50%);width:min(420px,79%);
+    background:linear-gradient(90deg,transparent,var(--trail,#F4F7FF) 7%,var(--trail,#F4F7FF) 93%,transparent)}
+  .scene-snow{--trail:#F4F7FF} .scene-forest{--trail:#F1F7EE}
+  @media (prefers-color-scheme: dark){
+    .scene-snow{--trail:#171F42} .scene-forest{--trail:#14261F}
+    .scene-haze{background:linear-gradient(180deg,transparent,rgba(190,205,255,.20),transparent)}
+  }
+  .scene-dot.snow{animation:snowfall linear infinite}
+  @keyframes snowfall{0%{transform:translate3d(0,-26px,0);opacity:0}12%{opacity:1}
+    50%{transform:translate3d(9px,44px,0)}88%{opacity:1}100%{transform:translate3d(-5px,104px,0);opacity:0}}
   .scene-dot{position:absolute;border-radius:50%;background:#fff;animation:dotDrift 5s ease-in-out infinite alternate}
   .scene-dot.gold{background:#FBB13D}
   @keyframes dotDrift{from{transform:translateY(-6px)}to{transform:translateY(10px)}}
@@ -569,7 +586,7 @@
     .hero .btn{width:100%}
     .unit-head{padding:18px}
     .unit-head .u-num{padding:6px 11px;font-size:11.5px}
-    .node-row{transform:translateX(calc(var(--x,0px) * .55))}
+    .node-row{transform:translateX(calc(var(--x,0px) * .5))}
     .fikra-ava{width:74px}
     .lesson{padding:19px 17px 24px;border-radius:26px;margin-top:16px}
     .scenario{padding:17px}
@@ -846,7 +863,7 @@ var PUZZLES = [
 
 /* ================= state (this session only) ================= */
 var state = { done:{}, xp:0, sound:true, scenery:true };
-var OFFSETS = [0, 62, 104, 62, 0, -62, -104, -62];
+var OFFSETS = [0, 56, 92, 56, 0, -56, -92, -56];
 var current = null, selected = null, attempts = 0, hintShown = false, replay = false, lastGain = 0;
 
 function $(id){ return document.getElementById(id); }
@@ -1026,14 +1043,9 @@ function sceneEl(style, inner){ return '<span class="scene-el" style="'+style+'"
 function pine(c, snowy){
   return '<svg viewBox="0 0 80 140" aria-hidden="true">'
     + '<rect x="36" y="112" width="8" height="24" rx="3" fill="'+INDIGO+'"/>'
-    + '<path d="M40 4 L74 118 H6 Z" fill="'+c+'"/>'
+    + '<path d="M40 2 L52 30 H45 L60 58 H52 L68 90 H58 L75 122 H5 L22 90 H12 L28 58 H20 L35 30 H28 Z" fill="'+c+'"/>'
     + (snowy ? '<path d="M40 4 L54 34 Q40 26 26 34 Z" fill="#FFFFFF"/>' : "")
     + '</svg>';
-}
-function leafTree(c){
-  return '<svg viewBox="0 0 100 150" aria-hidden="true">'
-    + '<rect x="46" y="88" width="9" height="58" rx="4" fill="'+INDIGO+'"/>'
-    + '<circle cx="50" cy="52" r="44" fill="'+c+'"/></svg>';
 }
 function cactus(c){
   return '<svg viewBox="0 0 110 170" aria-hidden="true"><path d="M44 170 V34 a11 11 0 0 1 22 0 V66 h14 V44 a9 9 0 0 1 18 0 v34 a10 10 0 0 1 -10 10 H66 v82 Z M44 96 H24 a10 10 0 0 1 -10 -10 V58 a9 9 0 0 1 18 0 v20 h12 Z" fill="'+c+'"/></svg>';
@@ -1044,18 +1056,28 @@ function sailboat(){
     + '<rect x="82" y="4" width="6" height="112" rx="3" fill="'+INDIGO+'"/>'
     + '<path d="M14 116 H156 L136 146 H40 Z" fill="'+HOODIE+'"/></svg>';
 }
+var gradN = 0;
+function grad(c){
+  var id = "g" + (++gradN);
+  return { id:id, defs:'<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1">'
+    + '<stop offset="0" stop-color="'+c+'"/><stop offset="1" stop-color="'+c+'" stop-opacity=".74"/>'
+    + '</linearGradient></defs>' };
+}
 function hills(c, style){
-  return '<span class="scene-hills" style="'+style+'"><svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">'
-    + '<path d="M0 200 V130 Q160 40 340 104 T700 92 T1000 120 V200 Z" fill="'+c+'"/></svg></span>';
+  var g = grad(c);
+  return '<span class="scene-hills" style="'+style+'"><svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">' + g.defs
+    + '<path d="M0 200 V138 Q140 62 300 98 Q430 128 560 84 Q720 34 850 82 Q940 112 1000 96 V200 Z" fill="url(#'+g.id+')"/></svg></span>';
 }
 function waves(c, style){
-  return '<span class="scene-hills" style="'+style+'"><svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">'
-    + '<path d="M0 120 V56 Q62 14 125 56 T250 56 T375 56 T500 56 T625 56 T750 56 T875 56 T1000 56 V120 Z" fill="'+c+'"/></svg></span>';
+  var g = grad(c);
+  return '<span class="scene-hills" style="'+style+'"><svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">' + g.defs
+    + '<path d="M0 120 V62 Q90 30 190 54 Q300 80 410 52 Q520 26 630 54 Q740 82 850 54 Q930 34 1000 52 V120 Z" fill="url(#'+g.id+')"/></svg></span>';
 }
 function peaks(c, style){
-  return '<span class="scene-hills" style="'+style+'"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">'
-    + '<path d="M0 300 L170 90 L300 210 L470 30 L640 200 L790 70 L1000 240 V300 Z" fill="'+c+'"/>'
-    + '<path d="M470 30 L522 84 L492 74 L470 92 L448 72 L420 82 Z M170 90 L208 132 L184 124 L168 138 L150 122 L132 130 Z M790 70 L828 112 L804 104 L788 120 L770 102 L752 110 Z" fill="#FFFFFF"/></svg></span>';
+  var g = grad(c);
+  return '<span class="scene-hills" style="'+style+'"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">' + g.defs
+    + '<path d="M0 300 L86 196 L148 236 L232 112 L298 186 L362 142 L468 34 L540 132 L606 96 L698 196 L788 74 L868 176 L938 132 L1000 214 V300 Z" fill="url(#'+g.id+')"/>'
+    + '<path d="M468 34 L516 84 L488 74 L468 92 L448 72 L424 82 Z M232 112 L266 148 L242 140 L230 154 L214 138 L198 146 Z M788 74 L824 114 L800 106 L786 122 L768 104 L752 112 Z" fill="#FFFFFF" opacity=".92"/></svg></span>';
 }
 function cityscape(c, style, lit){
   var windows = "";
@@ -1064,62 +1086,72 @@ function cityscape(c, style, lit){
    [752,205],[786,250],[918,170],[918,225]].forEach(function(w){
     windows += '<rect x="'+w[0]+'" y="'+w[1]+'" width="17" height="22" rx="3" fill="'+SCARF+'"/>';
   });
-  return '<span class="scene-hills" style="'+style+'"><svg viewBox="0 0 1000 320" preserveAspectRatio="none" aria-hidden="true">'
-    + '<path d="M0 320 V180 h36 V120 h92 v60 h34 V60 h104 v90 h36 V130 h96 v50 h38 V36 h112 v104 h38 V110 h98 v70 h36 V72 h104 v88 h34 V140 h92 v180 Z" fill="'+c+'"/>'
+  var g = grad(c);
+  return '<span class="scene-hills" style="'+style+'"><svg viewBox="0 0 1000 320" preserveAspectRatio="none" aria-hidden="true">' + g.defs
+    + '<path d="M0 320 V180 h36 V120 h92 v60 h34 V60 h104 v90 h36 V130 h96 v50 h38 V36 h112 v104 h38 V110 h98 v70 h36 V72 h104 v88 h34 V140 h92 v180 Z" fill="url(#'+g.id+')"/>'
     + (lit ? windows : "") + '</svg></span>';
 }
-function dots(list, gold){
+function dots(list, kind){
   return list.map(function(d, i){
-    return '<span class="scene-dot'+(gold ? " gold" : "")+'" style="left:'+d[0]+'%;top:'+d[1]+'%;width:'+d[2]
-      + 'px;height:'+d[2]+'px;opacity:'+d[3]+';animation-delay:'+(i * .55)+'s"></span>';
+    return '<span class="scene-dot'+(kind ? " " + kind : "")+'" style="left:'+d[0]+'%;top:'+d[1]+'%;width:'+d[2]
+      + 'px;height:'+d[2]+'px;opacity:'+d[3]+';animation-delay:'+(i * .7)+'s'
+      + (kind === "snow" ? ';animation-duration:'+(5.5 + (i % 5) * 1.3)+'s' : '') + '"></span>';
   }).join("");
 }
+function haze(style){ return '<span class="scene-haze" style="'+style+'"></span>'; }
 
-/* Clean flat shapes, three quiet layers, lots of calm negative space.
-   A world is a sky, one or two silhouettes, and a small accent or two.
-   Nothing detailed, nothing busy: the path is the picture. */
+/* Realistic layered depth, kept calm. Soft gradient silhouettes and
+   atmospheric haze stack in three parallax layers, snowfall drifts
+   at the sides, and the center trail stays clear so every node pops.
+   No clutter, no cartoon detail: sky, distance, and quiet. */
 function sceneHTML(scene){
   var far = "", mid = "", near = "";
   if (scene === "snow"){
-    /* a mountainous snow region: indigo ranges, white drifts, one sun */
-    far = '<span class="scene-sun" style="right:10%;top:3%;width:54px;height:54px;opacity:.85"></span>'
-      + peaks(INDIGO, "top:4%;height:230px;opacity:.15")
-      + peaks(INDIGO, "top:52%;height:210px;opacity:.10");
-    mid = hills("#FFFFFF", "top:27%;height:180px;opacity:.7")
-      + hills("#FFFFFF", "top:76%;height:180px;opacity:.75");
-    near = peaks(HOODIE, "bottom:-36px;height:200px;opacity:.18")
-      + sceneEl("left:5%;top:18%;width:46px;opacity:.55", pine(HOODIE, true))
-      + sceneEl("right:6%;top:63%;width:52px;opacity:.5", pine(HOODIE, true))
-      + dots([[18,9,7,.9],[58,6,6,.75],[84,15,7,.85],[30,38,6,.7],[74,44,7,.85],
-              [14,58,6,.75],[52,70,7,.9],[86,82,6,.75],[36,90,7,.85]], false);
+    /* a mountainous snow region: hazy ranges, drifts, falling snow */
+    far = '<span class="scene-sun" style="right:7%;top:2.5%;width:52px;height:52px;opacity:.9"></span>'
+      + peaks(INDIGO, "top:3%;height:260px;opacity:.58")
+      + peaks(INDIGO, "top:50%;height:240px;opacity:.46");
+    mid = haze("top:9%") + haze("top:56%")
+      + hills("#FFFFFF", "top:26%;height:190px;opacity:.85")
+      + hills("#FFFFFF", "top:75%;height:190px;opacity:.9");
+    near = peaks(HOODIE, "bottom:-38px;height:230px;opacity:.68")
+      + sceneEl("left:3%;top:17%;width:50px;opacity:.85", pine(HOODIE, true))
+      + sceneEl("right:4%;top:62%;width:56px;opacity:.82", pine(HOODIE, true))
+      + dots([[3,4,6,.95],[8,12,5,.8],[5,22,7,.95],[11,32,5,.75],[4,44,6,.9],[9,55,5,.8],
+              [3,66,7,.95],[10,77,5,.75],[5,88,6,.9],[93,6,6,.9],[97,16,5,.8],[90,27,7,.95],
+              [96,39,5,.75],[92,50,6,.9],[97,61,5,.8],[91,72,7,.95],[95,84,5,.75],[92,93,6,.9]], "snow");
   } else if (scene === "forest"){
-    far = '<span class="scene-sun" style="left:9%;top:4%;width:52px;height:52px;opacity:.8"></span>'
-      + hills(HOODIE, "top:10%;height:180px;opacity:.13");
-    mid = hills(HOODIE, "top:50%;height:190px;opacity:.17")
-      + sceneEl("right:6%;top:22%;width:76px;opacity:.4", leafTree(HOODIE));
-    near = hills(HOODIE, "bottom:-36px;height:190px;opacity:.22")
-      + sceneEl("left:5%;top:38%;width:84px;opacity:.48", leafTree(HOODIE))
-      + sceneEl("right:7%;top:74%;width:50px;opacity:.5", pine(HOODIE, false))
-      + dots([[26,14,6,.55],[70,34,6,.5],[40,66,6,.55],[82,88,6,.5]], true);
+    far = '<span class="scene-sun" style="left:7%;top:3.5%;width:50px;height:50px;opacity:.85"></span>'
+      + hills(HOODIE, "top:8%;height:210px;opacity:.48");
+    mid = haze("top:16%") + hills(HOODIE, "top:48%;height:210px;opacity:.58")
+      + sceneEl("right:3%;top:18%;width:62px;opacity:.8", pine(HOODIE, false)) + sceneEl("right:10%;top:24%;width:44px;opacity:.62", pine(HOODIE, false));
+    near = hills(HOODIE, "bottom:-38px;height:210px;opacity:.72")
+      + sceneEl("left:2%;top:34%;width:68px;opacity:.88", pine(HOODIE, false)) + sceneEl("left:10%;top:42%;width:46px;opacity:.68", pine(HOODIE, false))
+      + sceneEl("right:4%;top:72%;width:54px;opacity:.85", pine(HOODIE, false))
+      + dots([[6,14,6,.6],[94,34,6,.55],[5,66,6,.6],[93,88,6,.55]], "gold");
   } else if (scene === "desert"){
-    far = '<span class="scene-sun" style="right:13%;top:11%;width:60px;height:60px;opacity:.9"></span>';
-    mid = hills(SCARF, "bottom:26%;height:140px;opacity:.38");
-    near = hills(SCARF, "bottom:-36px;height:140px;opacity:.65")
-      + sceneEl("left:9%;bottom:38%;width:54px;opacity:.5", cactus(HOODIE));
+    far = '<span class="scene-sun" style="right:13%;top:11%;width:60px;height:60px;opacity:.95"></span>'
+      + hills(SCARF, "bottom:38%;height:130px;opacity:.35");
+    mid = haze("bottom:30%") + hills(SCARF, "bottom:20%;height:150px;opacity:.55");
+    near = hills(SCARF, "bottom:-38px;height:150px;opacity:.85")
+      + sceneEl("left:9%;bottom:38%;width:54px;opacity:.6", cactus(HOODIE));
   } else if (scene === "sea"){
-    far = '<span class="scene-sun" style="left:12%;top:10%;width:54px;height:54px;opacity:.85"></span>';
-    mid = waves(HOODIE, "bottom:24%;height:100px;opacity:.26")
+    far = '<span class="scene-sun" style="left:12%;top:10%;width:54px;height:54px;opacity:.9"></span>'
+      + waves(HOODIE, "bottom:36%;height:95px;opacity:.3");
+    mid = haze("bottom:30%") + waves(HOODIE, "bottom:18%;height:105px;opacity:.45")
       + sceneEl("right:11%;bottom:42%;width:116px;opacity:.95", sailboat());
-    near = waves(HOODIE, "bottom:-26px;height:110px;opacity:.44");
+    near = waves(HOODIE, "bottom:-28px;height:115px;opacity:.68");
   } else if (scene === "mountains"){
-    far = '<span class="scene-sun" style="right:14%;top:9%;width:52px;height:52px;opacity:.8"></span>'
-      + peaks(INDIGO, "bottom:32%;height:190px;opacity:.22");
-    mid = peaks(INDIGO, "bottom:12%;height:190px;opacity:.38");
-    near = peaks(HOODIE, "bottom:-44px;height:170px;opacity:.48");
+    far = '<span class="scene-sun" style="right:14%;top:9%;width:52px;height:52px;opacity:.85"></span>'
+      + peaks(INDIGO, "bottom:34%;height:200px;opacity:.36");
+    mid = haze("bottom:26%") + peaks(INDIGO, "bottom:12%;height:200px;opacity:.58");
+    near = peaks(HOODIE, "bottom:-46px;height:180px;opacity:.72")
+      + dots([[8,12,6,.9],[92,20,5,.8],[5,34,6,.85],[95,46,5,.75]], "snow");
   } else {
-    far = '<span class="scene-sun" style="left:13%;top:11%;width:50px;height:50px;opacity:.85"></span>';
-    mid = cityscape(HOODIE, "bottom:14%;height:185px;opacity:.3", false);
-    near = cityscape(INDIGO, "bottom:-34px;height:195px;opacity:.68", true);
+    far = '<span class="scene-sun" style="left:13%;top:11%;width:50px;height:50px;opacity:.9"></span>'
+      + cityscape(INDIGO, "bottom:24%;height:185px;opacity:.32", false);
+    mid = haze("bottom:20%") + cityscape(HOODIE, "bottom:10%;height:190px;opacity:.48", false);
+    near = cityscape(INDIGO, "bottom:-36px;height:200px;opacity:.82", true);
   }
   return '<div class="scene scene-'+scene+'" aria-hidden="true">'
     + '<div class="scene-layer far">'+far+'</div>'
