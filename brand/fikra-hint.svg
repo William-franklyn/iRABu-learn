@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Fikra hint">
+  <title>Fikra hint</title>
+  <g transform="rotate(0 256 300)">
+    <!-- striped tail -->
+    <path d="M168 430 Q52 420 44 300 Q40 210 104 168 Q128 154 136 182 Q104 250 118 330 Q128 392 188 398 Z" fill="#9AA3AD"/>
+    <path d="M52 322 Q104 344 124 318 L132 362 Q84 384 58 362 Z" fill="#232A3A"/>
+    <path d="M66 238 Q112 252 122 226 L116 272 Q78 282 56 268 Z" fill="#232A3A"/>
+    <path d="M104 168 Q128 154 136 182 Q124 204 104 210 Q92 186 104 168 Z" fill="#232A3A"/>
+    <!-- legs and shoes -->
+    <path d="M196 408 L188 486 L238 486 L246 420 Z" fill="#26304A"/>
+    <path d="M272 420 L282 486 L332 486 L322 408 Z" fill="#26304A"/>
+    <path d="M172 486 Q172 464 206 464 L244 464 Q258 464 258 486 Q258 500 240 500 L190 500 Q172 500 172 486 Z" fill="#F4EFE3"/>
+    <path d="M268 486 Q268 464 302 464 L340 464 Q354 464 354 486 Q354 500 336 500 L286 500 Q268 500 268 486 Z" fill="#F4EFE3"/>
+    <path d="M196 464 L220 464 L214 486 L188 486 Z" fill="#0B7285"/>
+    <path d="M292 464 L316 464 L310 486 L284 486 Z" fill="#0B7285"/>
+    <!-- hoodie body -->
+    <path d="M168 300 Q168 262 214 254 L304 254 Q350 262 350 300 L344 420 Q344 438 324 438 L194 438 Q174 438 174 420 Z" fill="#0B7285"/>
+    <path d="M214 384 L304 384 L292 430 L226 430 Z" fill="#095A68" opacity="0.55"/>
+    <!-- arms -->
+    <path d="M182 286 Q150 320 188 398" fill="none" stroke="#0B7285" stroke-width="42" stroke-linecap="round"/>
+    <path d="M336 286 Q368 320 412 262" fill="none" stroke="#0B7285" stroke-width="42" stroke-linecap="round"/>
+    <circle cx="188" cy="398" r="24" fill="#5A6068"/>
+    <circle cx="412" cy="262" r="24" fill="#5A6068"/>
+    <!-- scarf -->
+    <path d="M196 252 Q256 286 322 252 L322 282 Q256 314 196 282 Z" fill="#FFB51F"/>
+    <path d="M292 276 L330 276 L320 372 L282 372 Z" fill="#FFB51F"/>
+    
+  <g transform="translate(112.6 6.6) scale(0.56)">
+    <!-- ears -->
+    <path d="M128 178 L104 62 Q102 40 124 52 L206 104 Z" fill="#9AA3AD"/>
+    <path d="M384 178 L408 62 Q410 40 388 52 L306 104 Z" fill="#9AA3AD"/>
+    <path d="M132 150 L120 82 L178 116 Z" fill="#232A3A"/>
+    <path d="M380 150 L392 82 L334 116 Z" fill="#232A3A"/>
+    <!-- cheek tufts -->
+    <path d="M112 262 L58 306 L122 322 L84 366 L150 360 Z" fill="#C7CDD4"/>
+    <path d="M400 262 L454 306 L390 322 L428 366 L362 360 Z" fill="#C7CDD4"/>
+    <!-- face -->
+    <ellipse cx="256" cy="252" rx="152" ry="140" fill="#9AA3AD"/>
+    <path d="M226 122 Q246 92 262 118 Q278 90 292 124 Q262 106 226 122 Z" fill="#C7CDD4"/>
+    <!-- mask -->
+    <path d="M112 238 Q150 196 214 204 Q240 208 256 222 Q272 208 298 204 Q362 196 400 238 Q404 300 356 322 Q306 342 256 330 Q206 342 156 322 Q108 300 112 238 Z" fill="#232A3A"/>
+    <!-- muzzle -->
+    <ellipse cx="256" cy="330" rx="80" ry="60" fill="#EDE8DC"/>
+    <ellipse cx="256" cy="312" rx="26" ry="18" fill="#1B2130"/>
+    <path d="M228 356 Q256 376 288 352" fill="none" stroke="#1B2130" stroke-width="7" stroke-linecap="round"/>
+    <!-- eyes -->
+    <circle cx="196" cy="256" r="30" fill="#FFFFFF"/>
+    <circle cx="316" cy="256" r="30" fill="#FFFFFF"/>
+    <circle cx="200" cy="260" r="16" fill="#5B3A14"/>
+    <circle cx="312" cy="260" r="16" fill="#5B3A14"/>
+    <circle cx="200" cy="260" r="8" fill="#14100B"/>
+    <circle cx="312" cy="260" r="8" fill="#14100B"/>
+    <circle cx="206" cy="252" r="5" fill="#FFFFFF"/>
+    <circle cx="318" cy="252" r="5" fill="#FFFFFF"/>
+    <!-- tortoiseshell glasses -->
+    <circle cx="196" cy="254" r="60" fill="#FFFFFF" fill-opacity="0.07" stroke="#A85B08" stroke-width="15"/>
+    <circle cx="316" cy="254" r="60" fill="#FFFFFF" fill-opacity="0.07" stroke="#A85B08" stroke-width="15"/>
+    <path d="M256 240 Q256 226 256 240" stroke="#A85B08" stroke-width="13" stroke-linecap="round"/>
+    <path d="M252 238 L260 238" stroke="#A85B08" stroke-width="13" stroke-linecap="round"/>
+    <path d="M138 238 L104 222" stroke="#A85B08" stroke-width="12" stroke-linecap="round"/>
+    <path d="M374 238 L408 222" stroke="#A85B08" stroke-width="12" stroke-linecap="round"/>
+  </g>
+    <circle cx="446" cy="196" r="30" fill="#FFB51F"/><path d="M432 224 L460 224 L454 248 L438 248 Z" fill="#A85B08"/><path d="M446 140 L446 118 M404 158 L390 142 M488 158 L502 142" stroke="#E8641B" stroke-width="9" stroke-linecap="round"/>
+  </g>
+</svg>
