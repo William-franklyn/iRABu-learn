@@ -1074,11 +1074,11 @@ function ensureAudio(){
       } else {
         masterGain.connect(actx.destination);
       }
-      /* Music sits on its own bus under the master, so the top mute
-         silences music and effects together, instantly. */
-      musicGain = actx.createGain();
-      musicGain.gain.value = 0.82;
-      musicGain.connect(masterGain);
+      /* Music sits on its own quiet bus, with its hall reverb, under
+         the master, so the top mute silences music and effects
+         together, instantly, and effects can duck it. */
+      setupMusicReverb();
+      makeMusicBus();
       actx.onstatechange = function(){
         if (actx.state === "running" && state.sound && !document.hidden) startMusic();
         renderSoundBtn();
@@ -1129,25 +1129,37 @@ function note(freq, t0, dur, vol, type){
 }
 function scheduleSound(kind, delay){
   var t = actx.currentTime + 0.01 + (delay || 0);
+  /* Balance: the score is small and gentle, so anything that
+     happens is written brighter and louder, and celebrations duck
+     the music for a moment and pop clearly above it. */
   if (kind === "select"){            /* tapping an answer itself */
-    note(659.25, t, .16, .34); note(987.77, t + .055, .22, .30);
+    note(659.25, t, .16, .30); note(987.77, t + .055, .22, .27);
   } else if (kind === "hint"){       /* Fikra's idea spark */
-    note(880, t, .2, .30, "sine"); note(1318.5, t + .08, .3, .26, "sine"); note(1760, t + .16, .28, .16, "sine");
-  } else if (kind === "good"){       /* correct */
-    note(659.25, t, .3, .36); note(783.99, t + .09, .32, .36); note(1046.5, t + .18, .46, .38);
+    duckMusic(.5);
+    note(880, t, .22, .34, "sine"); note(1318.5, t + .08, .32, .32, "sine"); note(1760, t + .16, .34, .24, "sine");
+  } else if (kind === "good"){       /* correct: a rising lift */
+    duckMusic(.8);
+    note(659.25, t, .34, .44); note(783.99, t + .09, .36, .44);
+    note(1046.5, t + .18, .55, .46); note(1318.5, t + .27, .5, .26, "sine");
   } else if (kind === "xp"){         /* XP coin shimmer */
-    note(1318.5, t, .16, .24, "sine"); note(1760, t + .07, .3, .22, "sine");
+    duckMusic(.7);
+    note(1046.5, t, .18, .36, "sine"); note(1318.5, t + .07, .22, .36, "sine");
+    note(1760, t + .14, .42, .30, "sine");
   } else if (kind === "bad"){        /* wrong, gentle and audible on a phone */
-    note(349.23, t, .22, .34); note(261.63, t + .13, .34, .34);
+    duckMusic(.5);
+    note(349.23, t, .22, .36); note(261.63, t + .13, .36, .36);
   } else if (kind === "locked"){
     note(392, t, .14, .28); note(329.63, t + .09, .2, .28);
-  } else if (kind === "win"){        /* lesson complete */
-    [523.25,659.25,783.99,1046.5].forEach(function(f,i){ note(f, t + i * .11, .48, .36); });
-    note(1318.5, t + .46, .6, .24, "sine");
-  } else if (kind === "streak"){     /* streak / XP celebration */
-    [783.99,987.77,1318.5].forEach(function(f,i){ note(f, t + i * .08, .36, .26, "sine"); });
+  } else if (kind === "win"){        /* lesson complete: a fanfare home */
+    duckMusic(1.5);
+    [523.25,659.25,783.99,1046.5].forEach(function(f,i){ note(f, t + i * .11, .55, .44); });
+    [523.25,659.25,783.99,1046.5].forEach(function(f){ note(f, t + .48, .95, .22); });
+    note(1318.5, t + .52, .8, .28, "sine"); note(1760, t + .64, .7, .20, "sine");
+  } else if (kind === "streak"){     /* streak celebration */
+    duckMusic(1);
+    [783.99,987.77,1318.5,1760].forEach(function(f,i){ note(f, t + i * .08, .5, .34, "sine"); });
   } else {                           /* tap */
-    note(587.33, t, .15, .32); note(880, t + .04, .16, .20);
+    note(587.33, t, .15, .28); note(880, t + .04, .16, .18);
   }
 }
 function playSound(kind, delay){
@@ -1161,99 +1173,391 @@ function playSound(kind, delay){
     }
   }catch(e){}
 }
-/* Adventure music, generated here, no files: four original uplifting
-   journey themes, soft pads, a walking bass, a quiet arpeggio and a
-   hopeful melody, kept under the learning and the effects. It starts
-   on the first tap anywhere in the page, a new track takes over at
-   the loop boundary every three minutes, and the top mute stops it
-   with everything else. Chords are [pad root, major?, bass] in midi.
+/* Adventure music, generated here, no files. The first score was a
+   four bar row of high plucks, so it read as beeps however loud it
+   got. This one is written like a journey: four original 16 bar
+   themes in warm major keys, each with a melody you can hum, leaps
+   that rise, add9 and suspended chords that resolve, and an arc
+   that grows from the first steps to a climax before it loops.
+   Snow Trail is a horn theme in C, Forest Path a flute waltz in G,
+   Sunrise Ridge a driving anthem in D, Open Sea a rolling 6/8 in F.
 
-   Why it was inaudible on a phone: every note used one exponential
-   ramp from its peak straight to 0.0001, so halfway through a note
-   it was already at the square root of that, a few thousandths. The
-   music was a row of tiny plucks with silence between, on a low bus,
-   under a heavy compressor, with sine bass a phone speaker cannot
-   reproduce. Notes now sustain and release at the end, the bass is a
-   triangle with its octave, and the levels are set so the melody
-   lands around 0.13 at the output against about 0.29 for a tap
-   effect: clearly heard, still well under the effects. */
+   The band is strings with slow attacks, a piano or harp figure, a
+   warm bass, a horn or flute lead with vibrato, soft low drums, a
+   rare bell, and a generated hall reverb, so notes bloom and ring
+   into each other instead of ticking. It is deliberately small and
+   gentle in the background: the music bus sits well under the
+   effects, and a correct answer, XP, streak or finish ducks it
+   further for a moment so the celebration pops clearly above it.
+   It starts on the first tap anywhere in the page, a new track
+   takes over at the next bar every three minutes, and the top mute
+   stops it with everything else.
+
+   Chords are [root, kind, bass?] in midi. Melodies are one array
+   per bar of [beat, midi, beats], so phrases have real long notes
+   and breathing room rather than a note on every grid step. */
 var MUSIC_TRACK_MS = 3 * 60 * 1000;
+var MUSIC_LEVEL = 0.58;          /* small and gentle, under the effects */
+var musicReverb = null, musicNoiseBuf = null;
+var MUSIC_CHORD_TONES = {
+  maj9:[12,16,19,26], min9:[12,15,19,26], min7:[12,15,19,22],
+  sus:[12,17,19,26], maj:[12,16,19,24]
+};
+/* The shape of every journey: already warm at the first bar, rising
+   through the middle, widest near the end, then home. */
+var MUSIC_ARC = [.74,.78,.86,.82,.90,.94,.98,.90,1,1,1,.96,1.06,1,1.06,.92];
 var MUSIC_TRACKS = [
-  { name:"Snow Trail", bpm:92,
-    chords:[[60,1,48],[55,1,43],[57,0,45],[53,1,41]],
-    melody:[76,0,79,76,74,0,72,0, 74,0,79,0,76,74,71,0,
-            72,0,76,0,81,79,76,0, 77,0,76,74,72,0,74,0] },
-  { name:"Forest Path", bpm:100,
-    chords:[[55,1,43],[50,1,50],[52,0,52],[48,1,48]],
-    melody:[74,0,79,0,81,79,78,0, 78,0,74,0,78,81,78,74,
-            76,0,79,0,81,79,76,74, 76,0,74,71,74,0,0,0] },
-  { name:"Sunrise Ridge", bpm:104,
-    chords:[[50,1,50],[57,1,45],[59,0,47],[55,1,43]],
-    melody:[78,0,81,0,83,81,78,76, 76,0,81,0,78,76,73,0,
-            74,0,78,0,83,81,78,0, 79,0,78,76,74,0,76,0] },
-  { name:"Open Sea", bpm:86,
-    chords:[[53,1,41],[48,1,48],[50,0,50],[58,1,46]],
-    melody:[77,0,81,0,79,77,74,0, 76,0,79,0,81,79,76,0,
-            74,0,77,0,81,79,77,74, 74,0,77,74,72,0,0,0] }
+  { name:"Snow Trail", style:"summit", bpm:82, beats:4, lead:"horn",
+    scale:[0,2,4,5,7,9,11],
+    chords:[[48,"maj9"],[43,"maj9",47],[45,"min9"],[41,"maj9"],
+            [48,"maj9"],[40,"min9"],[41,"maj9"],[43,"sus"],
+            [45,"min9"],[41,"maj9"],[48,"maj9"],[43,"maj9"],
+            [41,"maj9"],[38,"min9"],[43,"sus"],[48,"maj9"]],
+    melody:[
+      [[0,67,1],[1,72,1.5],[2.5,74,.5],[3,76,1]],
+      [[0,74,2],[2,71,.5],[2.5,74,.5],[3,79,1]],
+      [[0,76,1],[1,81,1.5],[2.5,79,.5],[3,76,1]],
+      [[0,77,2],[2,76,.5],[2.5,74,.5],[3,72,1]],
+      [[0,76,1],[1,79,1.5],[2.5,81,.5],[3,79,1]],
+      [[0,83,2],[2,81,.5],[2.5,79,.5],[3,76,1]],
+      [[0,81,1.5],[1.5,79,.5],[2,77,1],[3,81,1]],
+      [[0,79,3],[3,74,1]],
+      [[0,76,1],[1,81,1],[2,84,1.5],[3.5,83,.5]],
+      [[0,81,2],[2,79,.5],[2.5,77,.5],[3,81,1]],
+      [[0,84,1.5],[1.5,83,.5],[2,79,1],[3,76,1]],
+      [[0,74,1],[1,79,1],[2,83,2]],
+      [[0,81,1],[1,84,1.5],[2.5,81,.5],[3,77,1]],
+      [[0,81,1.5],[1.5,79,.5],[2,77,1],[3,74,1]],
+      [[0,79,1],[1,81,.5],[1.5,83,2.5]],
+      [[0,84,3],[3,79,1]]] },
+  { name:"Forest Path", style:"forest", bpm:116, beats:3, lead:"flute",
+    scale:[7,9,11,0,2,4,6],
+    chords:[[43,"maj9"],[38,"maj9",42],[40,"min9"],[48,"maj9"],
+            [43,"maj9"],[47,"min9"],[48,"maj9"],[38,"sus"],
+            [40,"min9"],[48,"maj9"],[43,"maj9"],[38,"maj9"],
+            [48,"maj9"],[45,"min9"],[38,"sus"],[43,"maj9"]],
+    melody:[
+      [[0,74,1],[1,79,1],[2,81,1]],
+      [[0,83,2],[2,81,1]],
+      [[0,79,1],[1,76,1],[2,79,1]],
+      [[0,76,1],[1,74,.5],[1.5,72,.5],[2,74,1]],
+      [[0,79,1],[1,83,1],[2,81,1]],
+      [[0,78,2],[2,74,1]],
+      [[0,76,1],[1,79,1],[2,84,1]],
+      [[0,83,2],[2,81,1]],
+      [[0,76,.5],[.5,79,.5],[1,83,2]],
+      [[0,84,2],[2,83,1]],
+      [[0,86,1],[1,83,1],[2,79,1]],
+      [[0,81,1],[1,78,1],[2,81,1]],
+      [[0,84,1],[1,83,.5],[1.5,81,.5],[2,79,1]],
+      [[0,81,2],[2,76,1]],
+      [[0,78,1],[1,81,1],[2,86,1]],
+      [[0,83,2],[2,79,1]]] },
+  { name:"Sunrise Ridge", style:"sunrise", bpm:92, beats:4, lead:"horn",
+    scale:[2,4,6,7,9,11,1],
+    chords:[[38,"maj9"],[45,"maj9",49],[47,"min9"],[43,"maj9"],
+            [38,"maj9"],[42,"min9"],[43,"maj9"],[45,"sus"],
+            [47,"min9"],[43,"maj9"],[38,"maj9"],[45,"maj9"],
+            [43,"maj9"],[40,"min9"],[45,"sus"],[38,"maj9"]],
+    melody:[
+      [[0,69,.5],[.5,74,.5],[1,78,1],[2,81,2]],
+      [[0,83,1.5],[1.5,81,.5],[2,76,2]],
+      [[0,78,1],[1,83,1],[2,86,1.5],[3.5,85,.5]],
+      [[0,83,2],[2,81,1],[3,79,1]],
+      [[0,81,1],[1,78,.5],[1.5,76,.5],[2,74,1],[3,78,1]],
+      [[0,81,2],[2,85,1],[3,81,1]],
+      [[0,83,1.5],[1.5,81,.5],[2,79,1],[3,83,1]],
+      [[0,81,3],[3,76,1]],
+      [[0,78,.5],[.5,83,.5],[1,86,2],[3,85,1]],
+      [[0,83,1],[1,86,1.5],[2.5,83,.5],[3,79,1]],
+      [[0,81,1],[1,86,2],[3,85,1]],
+      [[0,83,1],[1,81,1],[2,76,1],[3,81,1]],
+      [[0,83,1],[1,86,2],[3,83,1]],
+      [[0,79,1],[1,83,1],[2,76,1],[3,79,1]],
+      [[0,81,1],[1,83,.5],[1.5,85,2.5]],
+      [[0,86,3],[3,81,1]]] },
+  { name:"Open Sea", style:"sea", bpm:138, beats:6, lead:"flute",
+    scale:[5,7,9,10,0,2,4],
+    chords:[[41,"maj9"],[48,"maj9",40],[38,"min9"],[46,"maj9"],
+            [41,"maj9"],[45,"min7"],[46,"maj9"],[48,"sus"],
+            [38,"min9"],[46,"maj9"],[41,"maj9"],[48,"maj9"],
+            [46,"maj9"],[43,"min9"],[48,"sus"],[41,"maj9"]],
+    melody:[
+      [[0,72,2],[2,77,2],[4,79,2]],
+      [[0,81,3],[3,79,1],[4,76,2]],
+      [[0,77,2],[2,81,2],[4,79,2]],
+      [[0,77,3],[3,76,1],[4,74,2]],
+      [[0,77,2],[2,81,2],[4,84,2]],
+      [[0,81,3],[3,79,1],[4,76,2]],
+      [[0,77,2],[2,82,2],[4,81,2]],
+      [[0,79,4],[4,72,2]],
+      [[0,74,1],[1,77,1],[2,81,2],[4,86,2]],
+      [[0,84,3],[3,82,1],[4,77,2]],
+      [[0,81,2],[2,84,2],[4,81,2]],
+      [[0,79,2],[2,76,2],[4,79,2]],
+      [[0,82,2],[2,86,2],[4,84,2]],
+      [[0,82,3],[3,81,1],[4,79,2]],
+      [[0,79,2],[2,84,2],[4,86,2]],
+      [[0,84,3],[3,77,3]]] }
 ];
-var musicTimer = null, musicStep = 0, musicNextTime = 0;
+var musicTimer = null, musicBar = 0, musicLoop = 0, musicNextTime = 0;
 var musicTrack = 0, musicTrackStarted = 0;
-function musicTone(midi, t, dur, type, vol, attack, sustain){
-  if (!midi || !musicGain) return;
-  var o = actx.createOscillator(), g = actx.createGain();
-  o.type = type;
-  o.frequency.setValueAtTime(440 * Math.pow(2, (midi - 69) / 12), t);
-  var a = Math.min(attack || .025, dur * .4);
-  var rel = Math.min(.16, dur * .3);
-  /* Attack, hold near full level, short release at the very end. */
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(vol, t + a);
-  g.gain.exponentialRampToValueAtTime(vol * (sustain || .7), t + dur - rel);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g); g.connect(musicGain);
-  o.start(t); o.stop(t + dur + 0.05);
-}
-function scheduleMusicStep(){
-  var track = MUSIC_TRACKS[musicTrack], stepDur = 60 / track.bpm / 2, t = musicNextTime;
-  var bar = Math.floor(musicStep / 8) % 4, step = musicStep % 8, chord = track.chords[bar];
-  var root = chord[0], third = root + (chord[1] ? 4 : 3), fifth = root + 7;
-  if (step === 0){
-    [root, third, fifth].forEach(function(m){
-      musicTone(m, t, stepDur * 8 + .2, "triangle", .052, .4, .85);
-    });
-    /* Triangle plus octave, so a phone speaker has harmonics to play. */
-    musicTone(chord[2], t, stepDur * 4, "triangle", .13, .02, .7);
-    musicTone(chord[2] + 12, t, stepDur * 4, "sine", .05, .02, .6);
-  }
-  if (step === 4) musicTone(chord[2] + 7, t, stepDur * 3, "triangle", .095, .02, .7);
-  var arp = [root + 12, fifth + 12, third + 12, fifth + 12,
-             root + 12, fifth + 12, third + 12, fifth + 12][step];
-  musicTone(arp, t, stepDur * 1.6, "sine", .06, .01, .3);
-  var mel = track.melody[musicStep % 32];
-  if (mel){
-    musicTone(mel, t, stepDur * 2.2, "triangle", .17, .025, .65);
-    musicTone(mel + 12, t, stepDur * 1.4, "sine", .032, .02, .4);
-  }
-  musicNextTime += stepDur;
-  musicStep++;
-  if (musicStep >= 32){
-    musicStep = 0;
-    if (Date.now() - musicTrackStarted >= MUSIC_TRACK_MS){
-      musicTrack = (musicTrack + 1) % MUSIC_TRACKS.length;
-      musicTrackStarted = Date.now();
+function musicFreq(midi){ return 440 * Math.pow(2, (midi - 69) / 12); }
+/* A generated hall: stereo noise falling away over about three
+   seconds. This is most of the difference between a beep and a
+   place you are travelling through. */
+function setupMusicReverb(){
+  musicReverb = null;
+  try{
+    if (!actx.createConvolver) return;
+    var len = Math.floor(actx.sampleRate * 2.8);
+    var buf = actx.createBuffer(2, len, actx.sampleRate);
+    for (var c = 0; c < 2; c++){
+      var d = buf.getChannelData(c);
+      for (var i = 0; i < len; i++){
+        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+      }
     }
+    var conv = actx.createConvolver(); conv.buffer = buf;
+    var wet = actx.createGain(); wet.gain.value = 0.5;
+    conv.connect(wet); wet.connect(masterGain);
+    musicReverb = conv;
+  }catch(e){ musicReverb = null; }
+}
+function makeMusicBus(){
+  musicGain = actx.createGain();
+  musicGain.gain.value = MUSIC_LEVEL;
+  musicGain.connect(masterGain);
+  if (musicReverb){
+    var send = actx.createGain(); send.gain.value = 0.55;
+    musicGain.connect(send); send.connect(musicReverb);
   }
+}
+/* Celebrations get the room: dip the score for a moment, then let it
+   come back gently underneath. */
+function duckMusic(hold){
+  if (!actx || !musicGain) return;
+  var t = actx.currentTime, g = musicGain.gain;
+  g.cancelScheduledValues(t);
+  g.setValueAtTime(g.value, t);
+  g.linearRampToValueAtTime(MUSIC_LEVEL * 0.32, t + .05);
+  g.setValueAtTime(MUSIC_LEVEL * 0.32, t + .05 + (hold || .7));
+  g.linearRampToValueAtTime(MUSIC_LEVEL, t + .05 + (hold || .7) + .5);
+}
+function musicDest(pan){
+  if (pan && actx.createStereoPanner){
+    var p = actx.createStereoPanner(); p.pan.value = pan;
+    p.connect(musicGain); return p;
+  }
+  return musicGain;
+}
+function musicEnv(t, dur, vol, attack, sustain, release){
+  var g = actx.createGain();
+  var a = Math.min(attack, dur * .6), r = Math.min(release, dur * .6);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(Math.max(vol, 0.0002), t + a);
+  g.gain.exponentialRampToValueAtTime(Math.max(vol * sustain, 0.0001), Math.max(t + a + .01, t + dur - r));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  return g;
+}
+function musicOsc(type, freq, t, dur, detune){
+  var o = actx.createOscillator();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (detune) o.detune.setValueAtTime(detune, t);
+  o.start(t); o.stop(t + dur + .08);
+  return o;
+}
+function musicFilter(type, freq, q){
+  var f = actx.createBiquadFilter();
+  f.type = type; f.frequency.value = freq; f.Q.value = q || .5;
+  return f;
+}
+/* Strings: two slightly detuned saws a note, filtered warm, slow to
+   arrive and slow to leave, so chords crossfade like a bow change. */
+function musicStrings(notes, t, dur, level){
+  notes.forEach(function(m, i){
+    var env = musicEnv(t, dur, .017 * level, .5, .88, .55);
+    var f = musicFilter("lowpass", 900 + 500 * level, .4);
+    f.connect(env); env.connect(musicDest((i - (notes.length - 1) / 2) * .22));
+    musicOsc("sawtooth", musicFreq(m), t, dur, -7).connect(f);
+    musicOsc("sawtooth", musicFreq(m), t, dur, 7).connect(f);
+  });
+}
+/* Horn or flute: a filtered saw with its own brightness swell, a
+   sine core a phone speaker can hold onto, and vibrato that only
+   arrives once the note has settled. */
+function musicLead(midi, t, dur, level, timbre){
+  var freq = musicFreq(midi), flute = timbre === "flute";
+  var vol = (flute ? .082 : .092) * level * (midi > 82 ? .8 : 1);
+  var env = musicEnv(t, dur, vol, flute ? .06 : .09, .84, .14);
+  env.connect(musicGain);
+  var f = musicFilter("lowpass", freq * 2.2, .6);
+  f.frequency.setValueAtTime(freq * 2.2, t);
+  f.frequency.exponentialRampToValueAtTime(Math.min(3400, freq * (flute ? 3 : 4.6)), t + Math.min(.35, dur * .5));
+  f.frequency.exponentialRampToValueAtTime(freq * 2.8, t + dur);
+  f.connect(env);
+  var body = musicOsc(flute ? "triangle" : "sawtooth", freq, t, dur, 0);
+  var bodyGain = actx.createGain(); bodyGain.gain.value = flute ? .8 : .62;
+  body.connect(bodyGain); bodyGain.connect(f);
+  var core = musicOsc("sine", freq, t, dur, 0);
+  var coreGain = actx.createGain(); coreGain.gain.value = .58;
+  core.connect(coreGain); coreGain.connect(env);
+  if (dur > .45){
+    var lfo = actx.createOscillator(); lfo.frequency.value = 5.2;
+    var depth = actx.createGain();
+    depth.gain.setValueAtTime(0, t);
+    depth.gain.setValueAtTime(0, t + .22);
+    depth.gain.linearRampToValueAtTime(9, t + .55);
+    lfo.connect(depth); depth.connect(body.detune); depth.connect(core.detune);
+    lfo.start(t); lfo.stop(t + dur + .08);
+  }
+}
+/* Piano and harp figures: a struck fundamental with ringing
+   harmonics, decaying naturally into the hall. */
+function musicPluck(midi, t, dur, level, pan){
+  var freq = musicFreq(midi);
+  var env = musicEnv(t, dur, .058 * level, .006, .07, dur * .35);
+  env.connect(musicDest(pan));
+  musicOsc("triangle", freq, t, dur, 0).connect(env);
+  [[2,.34],[3,.10]].forEach(function(h){
+    var g = actx.createGain(); g.gain.value = h[1];
+    musicOsc("sine", freq * h[0], t, dur, 0).connect(g); g.connect(env);
+  });
+}
+function musicBass(midi, t, dur, level){
+  var env = musicEnv(t, dur, .105 * level, .025, .72, .16);
+  var f = musicFilter("lowpass", 620, .5);
+  f.connect(env); env.connect(musicGain);
+  musicOsc("triangle", musicFreq(midi), t, dur, 0).connect(f);
+  var g = actx.createGain(); g.gain.value = .5;
+  /* The octave is what a phone speaker actually reproduces. */
+  musicOsc("sine", musicFreq(midi + 12), t, dur, 0).connect(g); g.connect(f);
+}
+function musicBell(midi, t, level){
+  var env = musicEnv(t, 2.2, .030 * level, .008, .05, .8);
+  env.connect(musicDest(.25));
+  musicOsc("sine", musicFreq(midi), t, 2.2, 0).connect(env);
+  var g = actx.createGain(); g.gain.value = .35;
+  musicOsc("sine", musicFreq(midi) * 2.76, t, 2.2, 0).connect(g); g.connect(env);
+}
+function musicNoise(t, dur, vol, type, freq, attack){
+  if (!musicNoiseBuf){
+    musicNoiseBuf = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate);
+    var d = musicNoiseBuf.getChannelData(0);
+    for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  var src = actx.createBufferSource();
+  src.buffer = musicNoiseBuf; src.loop = true;
+  var env = musicEnv(t, dur, vol, attack || .008, .08, dur * .4);
+  var f = musicFilter(type, freq, .6);
+  src.connect(f); f.connect(env); env.connect(musicGain);
+  src.start(t, Math.random() * 1.5); src.stop(t + dur + .08);
+}
+/* A soft low drum, more heartbeat than beat. */
+function musicDrum(t, level){
+  var env = musicEnv(t, .55, .15 * level, .01, .06, .2);
+  env.connect(musicGain);
+  var o = actx.createOscillator(); o.type = "sine";
+  o.frequency.setValueAtTime(116, t);
+  o.frequency.exponentialRampToValueAtTime(57, t + .32);
+  o.connect(env); o.start(t); o.stop(t + .63);
+  musicNoise(t, .14, .020 * level, "lowpass", 380);
+}
+/* A third below, in the track's own key, for the wide final bars. */
+function musicHarmony(track, midi){
+  var found = 0;
+  for (var n = midi - 1; n > midi - 12; n--){
+    if (track.scale.indexOf(((n % 12) + 12) % 12) >= 0 && ++found === 2) return n;
+  }
+  return midi - 4;
+}
+function scheduleMusicBar(){
+  /* A new track every three minutes, taken at a bar line so the
+     hall carries one journey into the next. */
+  if (Date.now() - musicTrackStarted >= MUSIC_TRACK_MS){
+    musicTrack = (musicTrack + 1) % MUSIC_TRACKS.length;
+    musicTrackStarted = Date.now(); musicBar = 0; musicLoop = 0;
+  }
+  var track = MUSIC_TRACKS[musicTrack], bar = musicBar, t = musicNextTime;
+  var beat = 60 / track.bpm, barDur = beat * track.beats;
+  var level = MUSIC_ARC[bar] * (musicLoop % 2 && bar < 4 ? .92 : 1);
+  var chord = track.chords[bar], root = chord[0];
+  var bass = chord[2] != null ? chord[2] : root;
+  var pad = MUSIC_CHORD_TONES[chord[1]].map(function(n){ return root + n; });
+  musicStrings(level >= .98 ? pad.concat(pad[1] + 12) : pad, t, barDur + .4, level);
+  if (bar === 0 || bar === 8 || bar === 12){
+    musicNoise(t, 2.4, .020 * level, "highpass", 5600, .35);   /* light opening */
+  }
+  if (bar % 4 === 0) musicBell(pad[3] + 12, t, level);
+
+  /* The moving figure: rising piano on the trail, a harp waltz in
+     the forest, a driving sunrise, a rolling sea. */
+  var arp = [pad[0], pad[2], pad[1] + 12, pad[3]];
+  var figure = track.style === "sunrise" ? [0,1,2,1,0,1,3,2]
+    : track.style === "forest" ? [0,1,2,3,2,1]
+    : track.style === "sea" ? [0,1,2,3,2,3]
+    : [0,1,2,3,1,2,3,2];
+  var stepBeats = track.style === "sea" ? 1 : .5;
+  figure.forEach(function(n, i){
+    var accent = i === 0 ? 1 : (i % 2 ? .72 : .88);
+    musicPluck(arp[n], t + i * stepBeats * beat, beat * 2.2, level * accent, (i % 2 ? .18 : -.18));
+  });
+
+  if (track.beats === 4){
+    if (track.style === "sunrise" || level >= .98){
+      for (var s = 0; s < 8; s++){
+        musicBass(s === 6 ? bass + 7 : bass, t + s * beat / 2, beat * .46, level * (s % 2 ? .62 : .92));
+      }
+    } else {
+      musicBass(bass, t, beat * 2, level);
+      musicBass(bass + 7, t + beat * 2, beat * 1.4, level * .82);
+      musicBass(bass, t + beat * 3.5, beat * .5, level * .7);
+    }
+    musicDrum(t, level);
+    musicDrum(t + beat * 2, level * .68);
+    if (level >= .94) musicDrum(t + beat * 3.5, level * .8);
+    if (track.style === "sunrise"){
+      for (var h = 0; h < 4; h++) musicNoise(t + (h + .5) * beat, .09, .009 * level, "highpass", 6800);
+    }
+  } else if (track.beats === 3){
+    musicBass(bass, t, beat * 1.2, level);
+    musicBass(bass + 7, t + beat, beat * .8, level * .6);
+    musicBass(bass + 7, t + beat * 2, beat * .8, level * .66);
+    musicDrum(t, level * .62);
+  } else {
+    musicBass(bass, t, beat * 3, level);
+    musicBass(bass + 7, t + beat * 3, beat * 2.6, level * .82);
+    musicDrum(t, level * .78);
+    musicDrum(t + beat * 3, level * .55);
+  }
+
+  /* A low string line walking under the theme once the road opens. */
+  if (bar >= 4){
+    musicLead(pad[2] - 12, t, barDur * .58, level * .5, "horn");
+    musicLead(pad[0], t + barDur * .58, barDur * .46, level * .46, "horn");
+  }
+  track.melody[bar].forEach(function(n){
+    var at = t + n[0] * beat, dur = n[2] * beat + .09;
+    musicLead(n[1], at, dur, level, track.lead);
+    if (bar >= 12 || (musicLoop > 0 && bar >= 8)){
+      musicLead(musicHarmony(track, n[1]), at, dur, level * .44, track.lead);
+    }
+  });
+
+  musicNextTime += barDur;
+  musicBar++;
+  if (musicBar >= 16){ musicBar = 0; musicLoop++; }
 }
 function musicScheduler(){
   if (!actx || !state.sound || actx.state !== "running") return;
   if (musicNextTime < actx.currentTime + .04) musicNextTime = actx.currentTime + .06;
-  /* Nearly a second scheduled ahead, so phone timer throttling while
-     scrolling cannot open a gap in the music. */
-  while (musicNextTime < actx.currentTime + .9) scheduleMusicStep();
+  /* A bar is written whole, a little ahead, so phone timer
+     throttling while scrolling cannot open a gap in the music. */
+  while (musicNextTime < actx.currentTime + .45) scheduleMusicBar();
 }
 function startMusic(){
   if (!actx || !musicGain || !state.sound || musicTimer || actx.state !== "running") return;
-  musicStep = 0;
+  musicBar = 0; musicLoop = 0;
   musicTrackStarted = Date.now();
   musicNextTime = actx.currentTime + .08;
   musicTimer = setInterval(musicScheduler, 110);
@@ -1266,6 +1570,12 @@ function startMusic(){
 }
 function stopMusic(){
   if (musicTimer){ clearInterval(musicTimer); musicTimer = null; }
+  /* Drop the whole bus and build a fresh one, so a bar already
+     written ahead can never leak back in after an unmute. */
+  if (actx && musicGain){
+    try{ musicGain.disconnect(); }catch(e){}
+    makeMusicBus();
+  }
 }
 /* Leaving the page stops the scheduler and the silent loop. Coming
    back resumes the context right away where the phone allows it, and
