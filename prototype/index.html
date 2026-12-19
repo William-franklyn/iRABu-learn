@@ -708,34 +708,84 @@
     *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
     html{scroll-behavior:auto}
   }
-  /* ===== subject bar ===== */
-  .subject-bar{display:flex;gap:8px;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
-  .subj{background:none;border:2px solid var(--line);border-radius:100px;padding:7px 16px;font-size:14px;font-weight:800;color:var(--muted);cursor:pointer;transition:background .15s,color .15s,border-color .15s}
-  .subj.active{background:#2A2F74;border-color:#2A2F74;color:#fff}
-  /* ===== coding view ===== */
-  .coding-view{max-width:680px;margin:0 auto;padding:24px 18px 80px}
-  .timer-pill{display:flex;align-items:center;gap:7px;background:var(--surface);border:2px solid var(--line);border-radius:100px;padding:7px 16px;font-size:14px;font-weight:800;width:fit-content;margin:0 0 20px}
-  .timer-pill svg{width:17px;height:17px;flex-shrink:0}
-  .timer-pill.warn{border-color:#e8641b;color:#e8641b}
-  .coding-problem-body{font-size:17px;line-height:1.6;margin:0 0 10px}
-  .problem-ex{font-size:14px;font-weight:700;color:var(--muted);background:rgba(0,0,0,.04);border-radius:8px;padding:8px 12px;margin:0}
-  .story-reveal{background:#fffbe6;border:2px solid #f7d070;border-radius:14px;padding:16px 20px;margin:18px 0;font-size:16px;line-height:1.6}
-  @media(prefers-color-scheme:dark){.story-reveal{background:#2a2500;border-color:#7a6200}}
-  .steps{counter-reset:steps-counter;padding-left:0;list-style:none;margin:0 0 24px;display:flex;flex-direction:column;gap:10px}
-  .steps li{counter-increment:steps-counter;display:flex;gap:12px;align-items:flex-start;font-size:16px;line-height:1.5}
-  .steps li::before{content:counter(steps-counter);background:#2A2F74;color:#fff;border-radius:50%;width:26px;height:26px;min-width:26px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;margin-top:1px}
-  .code-block{background:#1a1f36;color:#e2e8f7;border-radius:12px;padding:18px 20px;font-family:monospace;font-size:14px;line-height:1.65;overflow-x:auto;white-space:pre;margin:0 0 20px}
-  .retry-box{background:#f0faf5;border:2px solid #087a5e;border-radius:14px;padding:16px 20px;font-size:16px;line-height:1.6;margin-bottom:28px}
-  @media(prefers-color-scheme:dark){.retry-box{background:#0d2a1f;border-color:#248A14}}
-  .coding-top{display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap}
-  .coding-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 0}
-  .coding-actions .spacer{flex:1}
-  .c-start-bubble{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#2A2F74;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:100px;white-space:nowrap;letter-spacing:.04em}
+  /* ===== subject tabs (Duolingo-style underline) ===== */
+  .subject-bar{display:flex;border-bottom:2px solid var(--line);background:var(--surface);padding:0 18px}
+  .subj{background:none;border:none;border-bottom:3px solid transparent;padding:13px 16px;font-size:15px;font-weight:800;color:var(--muted);cursor:pointer;transition:color .15s,border-color .15s;font-family:"Fredoka","Nunito",ui-rounded,system-ui,sans-serif;margin-bottom:-2px;letter-spacing:.01em}
+  .subj:hover{color:var(--ink)}
+  .subj.active{color:#2A2F74;border-bottom-color:#2A2F74}
+  @media(prefers-color-scheme:dark){.subj.active{color:var(--teal);border-bottom-color:var(--teal)}}
+
+  /* ===== coding problem screen ===== */
+  .coding-view{max-width:680px;margin:0 auto;padding:0 0 110px}
+
+  /* top bar: back + problem title + difficulty */
+  .ch-bar{display:flex;align-items:center;gap:10px;padding:12px 0 12px;border-bottom:2px solid var(--line);margin-bottom:20px}
+  .ch-crumb{flex:1;min-width:0}
+  .ch-crumb-sup{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:1px}
+  .ch-crumb-name{font-size:16px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:"Fredoka","Nunito",ui-rounded,system-ui,sans-serif}
+  .diff-badge{font-size:12px;font-weight:800;border-radius:999px;padding:5px 12px;white-space:nowrap;flex-shrink:0}
+  .diff-badge.easy{background:#d9f7c4;color:#175c0e}
+  .diff-badge.medium{background:#fff3cd;color:#92400e}
+  .diff-badge.hard{background:#fde3df;color:#8f1d13}
+  @media(prefers-color-scheme:dark){.diff-badge.easy{background:#173d1c;color:#a8e88a}.diff-badge.medium{background:#2a1f00;color:#fcd34d}.diff-badge.hard{background:#4a2226;color:#ffb3a7}}
+
+  /* timer row */
+  .ch-timer{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--muted);margin:-8px 0 20px}
+  .ch-timer svg{width:16px;height:16px;flex-shrink:0}
+  .ch-timer-val{font-size:17px;font-weight:800;font-family:"Fredoka","Nunito",ui-rounded,system-ui,sans-serif;color:var(--ink);min-width:4ch}
+  .ch-timer.warn .ch-timer-val,.ch-timer.warn{color:#e8641b}
+
+  /* problem statement card */
+  .p-card{background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:22px 22px 18px;box-shadow:0 5px 0 var(--line);margin-bottom:20px}
+  .p-body{font-size:17px;line-height:1.65;font-weight:600;color:var(--ink);margin:0 0 16px}
+  .p-example{background:var(--surface2);border-radius:12px;padding:12px 15px}
+  .p-example-label{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:5px}
+  .p-example-text{font-size:14px;font-weight:700;color:var(--ink);line-height:1.5}
+
+  /* hint / story box */
+  .hint-box{background:var(--surface);border:2px solid #f5d040;border-radius:18px;padding:18px 20px;box-shadow:0 4px 0 #e8c94a;margin-bottom:20px}
+  .hint-box-hd{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#9a7700;margin-bottom:10px}
+  .hint-box-hd svg{width:15px;height:15px;flex-shrink:0}
+  .hint-body{font-size:16px;line-height:1.65;font-weight:600;color:var(--ink);margin:0}
+  @media(prefers-color-scheme:dark){.hint-box{border-color:#7a6200;box-shadow:0 4px 0 #5a4700}.hint-box-hd{color:#f7d070}}
+
+  /* section heading */
+  .sec-hd{font-family:"Fredoka","Nunito",ui-rounded,system-ui,sans-serif;font-size:19px;font-weight:700;color:var(--ink);margin:0 0 12px}
+
+  /* steps: each step is its own card */
+  .steps{counter-reset:sc;padding-left:0;list-style:none;margin:0 0 20px;display:flex;flex-direction:column;gap:9px}
+  .steps li{counter-increment:sc;display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 3px 0 var(--line);font-size:15.5px;line-height:1.55;font-weight:600;color:var(--ink)}
+  .steps li::before{content:counter(sc);background:#2A2F74;color:#FBB13D;border-radius:10px;width:28px;height:28px;min-width:28px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0;font-family:"Fredoka","Nunito",ui-rounded,system-ui,sans-serif;margin-top:1px}
+
+  /* code frame with Mac-style dots */
+  .code-wrap{border-radius:16px;overflow:hidden;border:2px solid #2a3660;box-shadow:0 5px 14px rgba(0,0,0,.22);margin-bottom:20px}
+  .code-topbar{background:#111827;padding:9px 16px;display:flex;align-items:center;justify-content:space-between}
+  .code-topbar-dots{display:flex;gap:5px}
+  .code-topbar-dots i{width:10px;height:10px;border-radius:50%;display:block}
+  .code-topbar-dots i:nth-child(1){background:#ff5f57}
+  .code-topbar-dots i:nth-child(2){background:#febc2e}
+  .code-topbar-dots i:nth-child(3){background:#28c840}
+  .code-topbar-lang{font-size:12px;font-weight:800;color:#6b7a9a;text-transform:uppercase;letter-spacing:.07em}
+  .code-block{background:#1a2040;color:#c8d8f8;padding:18px 20px;font-family:'Consolas','Courier New',monospace;font-size:14px;line-height:1.75;overflow-x:auto;white-space:pre;margin:0;display:block}
+
+  /* retry / challenge card */
+  .retry-card{background:var(--surface);border:2px solid var(--green-node);border-radius:18px;padding:18px 20px;box-shadow:0 4px 0 var(--green-edge);margin-bottom:28px}
+  .retry-hd{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--green-ink);margin-bottom:10px}
+  .retry-hd svg{width:15px;height:15px;flex-shrink:0}
+  .retry-body{font-size:16px;line-height:1.65;font-weight:600;color:var(--ink);margin:0}
+  @media(prefers-color-scheme:dark){.retry-card{border-color:#248A14;box-shadow:0 4px 0 #17660B}.retry-hd{color:#a8e88a}}
+
+  /* action bar at the bottom */
+  .coding-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:20px 0 8px;border-top:2px solid var(--line)}
+  .coding-actions .spacer{flex:1;min-width:12px}
+  .coding-actions .nudge{font-size:14px;font-weight:700;color:var(--muted);line-height:1.4}
+
+  /* node start bubble */
+  .c-start-bubble{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#2A2F74;color:#FBB13D;font-size:11px;font-weight:800;padding:3px 9px;border-radius:100px;white-space:nowrap;letter-spacing:.05em;font-family:"Fredoka","Nunito",ui-rounded,system-ui,sans-serif}
+  /* diff text colors (for path node labels) */
   .diff-easy{color:#248A14;font-weight:800}.diff-medium{color:#d97706;font-weight:800}.diff-hard{color:#dc2626;font-weight:800}
-  .lc-meta{font-size:12px;opacity:.75;font-weight:800;margin-bottom:8px}
   body.in-coding .tabbar{display:none}
   body.in-coding{padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))}
-  @media(max-width:599px){.coding-view{padding:20px 14px 70px}}
 </style>
 </head>
 <body>
@@ -2452,55 +2502,75 @@ function renderCodingProblem(){
   var s = Math.max(0, codingSecsLeft) % 60;
   var timerStr = codingSecsLeft > 0 ? (m + ":" + (s < 10 ? "0" : "") + s) : "Time’s up";
   var timerWarn = codingSecsLeft <= 0 && !isDone;
+  var dCls = p.diff.toLowerCase();
 
-  var html = '<div class="coding-top">'
-    + '<button class="xbtn" id="coding-x" aria-label="Back to path"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>'
-    + '<div style="flex:1"></div>'
-    + '<span class="tag">LeetCode 150</span>'
-    + '<span class="tag soft">Problem ' + (codingCurrent+1) + ' of ' + CODING.length + '</span>'
-    + '<span class="tag soft">LC #' + p.lc + '</span>'
-    + '<span class="tag soft diff-' + p.diff.toLowerCase() + '">' + p.diff + '</span>'
-    + (isDone ? '<span class="tag soft">Replay</span>' : '') + '</div>';
+  /* ---- top bar ---- */
+  var html = ‘<div class="ch-bar">’
+    + ‘<button class="xbtn" id="coding-x" aria-label="Back to path"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>’
+    + ‘<div class="ch-crumb">’
+    + ‘<div class="ch-crumb-sup">LC #’ + p.lc + (isDone ? ‘ &nbsp;·&nbsp; Replay’ : ‘’) + ‘</div>’
+    + ‘<div class="ch-crumb-name">’ + esc(p.n) + ‘</div>’
+    + ‘</div>’
+    + ‘<span class="diff-badge ‘ + dCls + ‘">’ + p.diff + ‘</span>’
+    + ‘</div>’;
 
+  /* ---- timer ---- */
   if (!isDone){
-    html += '<div class="timer-pill' + (timerWarn ? " warn" : "") + '" id="coding-timer-wrap">'
-      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>'
-      + '<span id="coding-timer">' + timerStr + '</span>'
-      + '<span style="opacity:.6"> · ' + p.t + ' min guide</span></div>';
+    html += ‘<div class="ch-timer’ + (timerWarn ? " warn" : "") + ‘" id="coding-timer-wrap">’
+      + ‘<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>’
+      + ‘<span class="ch-timer-val" id="coding-timer">’ + timerStr + ‘</span>’
+      + ‘&nbsp;· ‘ + p.t + ‘ min guide</div>’;
   }
 
-  html += '<h2 style="font-size:clamp(22px,3.8vw,32px);margin:16px 0 10px">' + esc(p.n) + '</h2>'
-    + '<div class="scenario"><p class="coding-problem-body">' + esc(p.p) + '</p>'
-    + '<div class="problem-ex"><b>Example: </b>' + esc(p.ex) + '</div></div>';
+  /* ---- problem card ---- */
+  html += ‘<div class="p-card">’
+    + ‘<p class="p-body">’ + esc(p.p) + ‘</p>’
+    + ‘<div class="p-example">’
+    + ‘<div class="p-example-label">Example</div>’
+    + ‘<div class="p-example-text">’ + esc(p.ex) + ‘</div>’
+    + ‘</div></div>’;
 
+  /* ---- hint (stage 1+) ---- */
   if (codingStage >= 1){
-    html += '<div class="story-reveal" id="story-box"><b>How to think about it: </b>' + esc(p.story) + '</div>';
+    html += ‘<div class="hint-box" id="story-box">’
+      + ‘<div class="hint-box-hd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a5 5 0 0 1 3 9c-.6.5-1 1.2-1 2H10c0-.8-.4-1.5-1-2a5 5 0 0 1 3-9Z"/><path d="M10 18h4M10.5 21h3"/></svg>How to think about it</div>’
+      + ‘<p class="hint-body">’ + esc(p.story) + ‘</p>’
+      + ‘</div>’;
   }
 
+  /* ---- steps + code + retry (stage 2+) ---- */
   if (codingStage >= 2){
-    html += '<h3 style="margin:26px 0 10px;font-size:19px;font-weight:700">Steps</h3>'
-      + '<ol class="steps" id="steps-box">'
-      + p.steps.map(function(step){ return '<li><span>' + esc(step) + '</span></li>'; }).join("")
-      + '</ol>'
-      + '<h3 style="margin:24px 0 10px;font-size:19px;font-weight:700">Solution (Python)</h3>'
-      + '<pre class="code-block">' + esc(p.code) + '</pre>'
-      + '<div class="retry-box"><b>Now try this: </b>' + esc(p.retry) + '</div>';
+    html += ‘<div class="sec-hd" id="steps-box">Steps</div>’
+      + ‘<ol class="steps">’
+      + p.steps.map(function(step){ return ‘<li><span>’ + esc(step) + ‘</span></li>’; }).join("")
+      + ‘</ol>’
+      + ‘<div class="sec-hd">Solution — Python</div>’
+      + ‘<div class="code-wrap">’
+      + ‘<div class="code-topbar"><div class="code-topbar-dots"><i></i><i></i><i></i></div><span class="code-topbar-lang">Python</span></div>’
+      + ‘<pre class="code-block">’ + esc(p.code) + ‘</pre>’
+      + ‘</div>’
+      + ‘<div class="retry-card">’
+      + ‘<div class="retry-hd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/><path d="m17 3 4 0 0 4"/></svg>Now try this</div>’
+      + ‘<p class="retry-body">’ + esc(p.retry) + ‘</p>’
+      + ‘</div>’;
   }
 
-  html += '<div class="coding-actions">';
+  /* ---- action bar ---- */
+  html += ‘<div class="coding-actions">’;
   if (codingStage === 0){
-    html += '<button class="btn btn-ghost" id="help-btn">'
-      + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a5 5 0 0 1 3 9c-.6.5-1 1.2-1 2H10c0-.8-.4-1.5-1-2a5 5 0 0 1 3-9Z"/><path d="M10 18h4M10.5 21h3"/></svg>'
-      + ' Help me understand</button><span class="spacer"></span>';
+    html += ‘<span class="spacer"></span>’
+      + ‘<button class="btn btn-ghost" id="help-btn">’
+      + ‘<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a5 5 0 0 1 3 9c-.6.5-1 1.2-1 2H10c0-.8-.4-1.5-1-2a5 5 0 0 1 3-9Z"/><path d="M10 18h4M10.5 21h3"/></svg>’
+      + ‘ Help me understand</button>’;
   } else if (codingStage === 1){
-    html += '<span style="color:var(--muted);font-weight:700;font-size:15px;line-height:1.4">Give it one more try, then:</span>'
-      + '<span class="spacer"></span>'
-      + '<button class="btn btn-green" id="solve-btn">Show me the steps</button>';
+    html += ‘<span class="nudge">Give it one more try…</span>’
+      + ‘<span class="spacer"></span>’
+      + ‘<button class="btn btn-green" id="solve-btn">Show me the steps</button>’;
   } else {
-    html += '<span class="spacer"></span>'
-      + '<button class="btn btn-green" id="coding-done-btn">Done, back to path</button>';
+    html += ‘<span class="spacer"></span>’
+      + ‘<button class="btn btn-green" id="coding-done-btn">Done — back to path</button>’;
   }
-  html += '</div>';
+  html += ‘</div>’;
 
   $("coding-root").innerHTML = html;
 
