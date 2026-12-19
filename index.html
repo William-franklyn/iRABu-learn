@@ -37,8 +37,7 @@
     --accent:#FBB13D; --accent-edge:#D19027; --accent-ink:#003F54; --secondary:#1FC8B4; --shadow-brand:#00576B;
     --tabbar-bg:#ffffff; --tab-color:#4d5a78; --tab-hover:#e6edff; --tab-note-ink:#182444;
     --icon-a:#0da37e; --icon-b:#4d7cff; --icon-c:#e09a00; --icon-d:#c2431f;
-    --trail-bg:linear-gradient(160deg,#FFF1CC 0%,#FFE6B0 100%); --trail-ink:#182444; --trail-muted:#5C4A22;
-    --trail-small:#6B5727; --trail-line:#E8C476; --trail-shadow:#E0B96A; --trail-route:#00576B; --path-route:#C07F14;
+    --path-route:#C07F14;
     --scene-snow:linear-gradient(180deg,#93A8DC 0%,#B9C8EC 30%,#DCE6F8 66%,#EEF3FD 100%);
     --scene-forest:linear-gradient(180deg,#8FBCA9 0%,#B4D6C2 36%,#DCEBDA 74%,#E6F0DC 100%);
     --scene-desert:linear-gradient(180deg,#EFC98E 0%,#F6DCAC 55%,#EFD09A 100%);
@@ -61,8 +60,7 @@
       --red:#E04A38; --red-soft:#4a2b33; --bad-bg:#4A2226; --bad-ink:#FFB3A7; --bad-card:#5A2B30;
       --sel-bg:#2B3570; --sel-line:#8B95E8; --upnext:#343D78; --upnext-line:#6B76C4; --upnext-edge:#262E63; --upnext-ink:#D6DBF7; --locked:#454E6E; --locked-edge:#30395C; --locked-ink:#A3AECF;
       --tabbar-bg:#1a2447; --tab-color:#b3bee0; --tab-hover:#232f5c; --tab-note-ink:#f0f3ff;
-      --trail-bg:linear-gradient(160deg,#262154 0%,#1E2160 100%); --trail-ink:#F0F3FF; --trail-muted:#C9CFF2;
-      --trail-small:#B3BEE0; --trail-line:#4A4270; --trail-shadow:#171C46; --trail-route:#FBB13D; --path-route:#FBB13D;
+      --path-route:#FBB13D;
       --scene-snow:linear-gradient(180deg,#232C5E 0%,#1D2650 45%,#26305F 100%);
       --scene-forest:linear-gradient(180deg,#123A3A 0%,#14332E 55%,#17302A 100%);
       --scene-desert:linear-gradient(180deg,#3D3050 0%,#4A3752 55%,#54405A 100%);
@@ -90,8 +88,18 @@
      transparent background (assets/fikra-brand.webp), so there is no
      circle, no round frame and no background behind him in any theme,
      in the full bar or floating. Streak, XP and sound live right. */
-  .statsbar{position:sticky;top:0;z-index:40;background:var(--brand);color:var(--brand-ink)}
-  .statsbar-in{height:66px;padding:0 20px;display:flex;align-items:center;gap:10px;max-width:1360px;margin:0 auto}
+  .statsbar{position:sticky;top:0;z-index:40;color:var(--brand-ink)}
+  /* The bar colour is its own layer so scrolling can push it up off
+     the top of the screen while Fikra and the word stay pinned.
+     --nav-shift is set from the scroll position in JS, pixel for
+     pixel: scroll down 20px and the bar, streak, XP and sound have
+     slid up 20px, like the page is pushing them. Scroll back up
+     and they slide back down by exactly the same amount. No timer,
+     no fade, no pop. */
+  .statsbar::before{content:"";position:absolute;inset:0;background:var(--brand);
+    transform:translateY(calc(var(--nav-shift,0px) * -1));will-change:transform}
+  .statsbar-in{position:relative;height:66px;padding:0 20px;display:flex;align-items:center;gap:10px;max-width:1360px;margin:0 auto}
+  .statsbar .stat,.statsbar #sound-btn{transform:translateY(calc(var(--nav-shift,0px) * -1));will-change:transform}
   .brand{flex:none;margin-right:auto;display:flex;align-items:center;gap:3px;height:60px;padding:0;
     border:0;border-radius:0;background:none;box-shadow:none;transition:transform .07s}
   .brand:active{transform:translateY(3px)}
@@ -118,8 +126,8 @@
   .stat .n{min-width:1ch;text-align:center}
   .stat.pop .n{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
   @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.55)}100%{transform:scale(1)}}
-  .iconbtn{position:relative;width:46px;height:46px;flex:none;border-radius:15px;border:2px solid var(--line);background:var(--surface);color:var(--muted);display:grid;place-items:center;box-shadow:0 4px 0 var(--shadow-brand);transition:background .15s,border-color .15s,color .15s,transform .07s,box-shadow .07s}
-  .iconbtn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--shadow-brand)}
+  .iconbtn{position:relative;width:46px;height:46px;flex:none;border-radius:15px;border:2px solid var(--line);background:var(--surface);color:var(--muted);display:grid;place-items:center;box-shadow:0 4px 0 var(--shadow-brand);transition:background .15s,border-color .15s,color .15s,box-shadow .07s}
+  .iconbtn:active{transform:translateY(calc(var(--nav-shift,0px) * -1 + 3px));box-shadow:0 1px 0 var(--shadow-brand)}
   .iconbtn[aria-pressed="true"]{background:var(--teal-soft);border-color:var(--teal-bright);color:var(--teal)}
   .iconbtn.is-muted{background:var(--red-soft);border-color:var(--red);color:var(--red)}
   .iconbtn svg{width:22px;height:22px}
@@ -146,24 +154,24 @@
     background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:999px;
     padding:8px 15px;font-weight:900;font-size:13.5px;white-space:nowrap;max-width:calc(100vw - 28px);
     overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 0 var(--line);
-    opacity:0;transform:translateY(-8px);visibility:hidden;
-    transition:opacity .3s ease,transform .38s cubic-bezier(.2,1.2,.35,1),visibility 0s .38s}
+    opacity:0;transform:translateY(calc(var(--nav-shift,0px) * -1 - 8px));visibility:hidden;
+    transition:opacity .3s ease,visibility 0s .38s}
   .track-chip::before{content:"\266A  ";color:var(--teal-bright)}
-  .track-chip.show{opacity:1;transform:none;visibility:visible;
-    transition:opacity .3s ease,transform .38s cubic-bezier(.2,1.2,.35,1),visibility 0s 0s}
+  .track-chip.show{opacity:1;transform:translateY(calc(var(--nav-shift,0px) * -1));visibility:visible;
+    transition:opacity .3s ease,visibility 0s 0s}
 
-  /* The moment scrolling down starts, the top bar is gone instantly:
-     no fade, no slide, no waiting. Bar colour, streak, XP and sound
-     vanish on the first downward movement, and only Fikra and the
-     iRABu word stay pinned at the top left, floating with no bar, no
-     circle and no background behind them. Scrolling back up brings
-     the whole navbar home just as instantly. */
-  body.nav-hidden .statsbar{background-color:transparent;pointer-events:none}
-  body.nav-hidden .brand{pointer-events:auto}
-  body.nav-hidden .statsbar .stat,body.nav-hidden .statsbar #sound-btn,
-  body.nav-hidden .track-chip{opacity:0;visibility:hidden;pointer-events:none;transition:none}
-  body.nav-hidden .brand img{filter:drop-shadow(0 2px 3px rgba(18,24,54,.35))}
-  body.nav-hidden .wordmark{filter:drop-shadow(0 1px 1px rgba(18,24,54,.65)) drop-shadow(0 2px 5px rgba(18,24,54,.35))}
+  /* Fikra and the word never move. As the bar slides away behind
+     them their soft shadow deepens in step with the slide, so they
+     end up floating with no bar, no circle and no background. Once
+     the bar has slid fully off, it stops catching taps and keys;
+     only the floating brand stays tappable. */
+  .brand img{filter:drop-shadow(0 2px 3px rgba(18,24,54,calc(var(--nav-progress,0) * .35)))}
+  .wordmark{filter:drop-shadow(0 1px 1px rgba(18,24,54,calc(var(--nav-progress,0) * .65)))
+    drop-shadow(0 2px 5px rgba(18,24,54,calc(var(--nav-progress,0) * .35)))}
+  body.nav-gone .statsbar{pointer-events:none}
+  body.nav-gone .brand{pointer-events:auto}
+  body.nav-gone .statsbar .stat,body.nav-gone .statsbar #sound-btn,
+  body.nav-gone .track-chip{visibility:hidden}
 
   /* ---------- layout ---------- */
   .layout{display:grid;grid-template-columns:minmax(0,1fr) 332px;gap:26px;align-items:start;padding-top:22px}
@@ -215,48 +223,12 @@
      yellow, kept soft and low contrast behind the path, in three
      layers that drift at different speeds as you scroll. Nodes and
      their labels sit solid on top, so reading never fights the view. */
-  /* Fikra's trail map: the whole expedition at a glance, six lands
-     on one dotted route, with a marker where you are standing. */
-  .trail-map{margin-top:26px;position:relative;overflow:hidden;border-radius:var(--radius-lg);color:var(--trail-ink);
-    background:var(--trail-bg);border:3px solid var(--trail-line);
-    box-shadow:0 6px 0 var(--trail-shadow);padding:22px 22px 20px}
-  .trail-head{display:flex;align-items:center;gap:13px}
-  .trail-compass{width:48px;height:48px;flex:none;border-radius:50%;background:var(--brand);color:var(--accent);
-    display:grid;place-items:center;box-shadow:0 4px 0 var(--shadow-brand);animation:compassTurn 9s ease-in-out infinite}
-  .trail-compass svg{width:30px;height:30px}
-  @keyframes compassTurn{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(9deg)}}
-  .trail-head h2{margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em}
-  .trail-head p{margin:2px 0 0;font-weight:700;font-size:14px;line-height:1.4;color:var(--trail-muted)}
-  .trail-route{position:relative;margin-top:16px;padding-bottom:12px}
-  .trail-route > svg{position:absolute;left:7%;top:2px;width:86%;height:62px;pointer-events:none}
-  .trail-route > svg path{fill:none;stroke:var(--trail-route);stroke-width:4;stroke-linecap:round;
-    stroke-dasharray:.1 11;opacity:.55}
-  .trail-stops{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-  .trail-stop{text-align:center;min-width:0}
-  .trail-stop:nth-child(even){transform:translateY(13px)}
-  .stop-dot{width:52px;height:52px;margin:0 auto;border-radius:50%;display:grid;place-items:center;
-    color:var(--brand-deep);border:3px solid #fff;box-shadow:0 4px 0 rgba(92,74,34,.35)}
-  .stop-dot svg{width:27px;height:27px}
-  .trail-stop.here .stop-dot{box-shadow:0 0 0 4px var(--accent),0 5px 0 var(--accent-edge)}
-  .trail-stop.done .stop-dot{background:var(--green-node) !important;color:#fff}
-  .trail-stop b{display:block;margin-top:7px;font-family:var(--font-display);
-    font-size:13.5px;font-weight:700;line-height:1.15}
-  .trail-stop small{display:block;font-weight:800;font-size:11px;color:var(--trail-small);margin-top:1px}
-  .here-chip{display:inline-block;margin-top:5px;background:var(--brand);color:var(--accent);font-size:10.5px;
-    font-weight:900;letter-spacing:.04em;border-radius:999px;padding:3px 9px;white-space:nowrap}
   .world-marks{display:flex;gap:7px;flex-wrap:wrap;margin:11px 4px 0}
   .world-marks span{display:inline-flex;align-items:center;gap:7px;background:var(--surface);
     border:2px solid var(--line);border-radius:999px;padding:5px 12px 5px 9px;
     font-size:12.5px;font-weight:900;color:var(--muted);box-shadow:0 3px 0 var(--line)}
   .world-marks span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);
     box-shadow:0 0 0 2px var(--accent-edge)}
-  @media (max-width:560px){
-    .trail-map{padding:19px 15px 17px}
-    .trail-route > svg{display:none}
-    .trail-route{padding-bottom:0}
-    .trail-stops{grid-template-columns:repeat(3,1fr);gap:17px 6px}
-    .trail-stop:nth-child(even){transform:none}
-  }
   .world{margin-top:40px}
   .world-label{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:0 4px}
   .world-pill{font-family:var(--font-display);font-weight:700;font-size:13px;
@@ -740,8 +712,7 @@
     --locked:#3D4678; --locked-edge:#2A3160; --locked-ink:#AEB9E6;
     --tabbar-bg:#141A44; --tab-color:#BCC5EC; --tab-hover:#232B63; --tab-note-ink:#F2F4FF;
     --icon-a:#2DD4BF; --icon-b:#7C9CFF; --icon-c:#FBB13D; --icon-d:#FF9A7A;
-    --trail-bg:linear-gradient(160deg,#232A63 0%,#171E52 100%); --trail-ink:#F2F4FF; --trail-muted:#CBD3FF;
-    --trail-small:#BCC5EC; --trail-line:#454F96; --trail-shadow:#0A0E2E; --trail-route:#FBB13D; --path-route:#FBB13D;
+    --path-route:#FBB13D;
     --scene-snow:linear-gradient(180deg,#232C5E 0%,#1D2650 45%,#26305F 100%);
     --scene-forest:linear-gradient(180deg,#123A3A 0%,#14332E 55%,#17302A 100%);
     --scene-desert:linear-gradient(180deg,#3D3050 0%,#4A3752 55%,#54405A 100%);
@@ -769,8 +740,7 @@
     --locked:#D8CBA8; --locked-edge:#B8A67E; --locked-ink:#6B5E3E;
     --tabbar-bg:#FFF9EA; --tab-color:#6B5E3E; --tab-hover:#F1E2BE; --tab-note-ink:#2E2A1C;
     --icon-a:#1E9E6A; --icon-b:#C47A14; --icon-c:#B97A1E; --icon-d:#C2512C;
-    --trail-bg:linear-gradient(160deg,#FFE9B8 0%,#F6D98F 100%); --trail-ink:#2E2A1C; --trail-muted:#6B5426;
-    --trail-small:#7A6230; --trail-line:#D9B96A; --trail-shadow:#C9A24E; --trail-route:#14524A; --path-route:#B97A1E;
+    --path-route:#B97A1E;
     --scene-snow:linear-gradient(180deg,#A8BED4 0%,#D8E2D8 55%,#F1E6C8 100%);
     --scene-forest:linear-gradient(180deg,#7FAE8C 0%,#B9D3A8 55%,#EDE3BC 100%);
     --scene-desert:linear-gradient(180deg,#EFC98E 0%,#F6DCAC 55%,#EFD09A 100%);
@@ -798,8 +768,7 @@
     --locked:#D9D2EC; --locked-edge:#B3A6D9; --locked-ink:#5E4A8A;
     --tabbar-bg:#2B1454; --tab-color:#D9CCFF; --tab-hover:#3D1A7A; --tab-note-ink:#ffffff;
     --icon-a:#12B5A5; --icon-b:#FF6B9D; --icon-c:#FFC93C; --icon-d:#FF8FB5;
-    --trail-bg:linear-gradient(160deg,#FFE29A 0%,#FFC9DE 100%); --trail-ink:#2B1454; --trail-muted:#5E3A6B;
-    --trail-small:#6B4A7A; --trail-line:#F2A9C4; --trail-shadow:#E58AB0; --trail-route:#5B2EE5; --path-route:#E52E7A;
+    --path-route:#E52E7A;
     --scene-snow:linear-gradient(180deg,#B9A8F2 0%,#E4DAFF 55%,#FFE0EA 100%);
     --scene-forest:linear-gradient(180deg,#7FE3C0 0%,#CFF5DF 55%,#FFF3B8 100%);
     --scene-desert:linear-gradient(180deg,#FFB86B 0%,#FFD98A 55%,#FFE29A 100%);
@@ -826,8 +795,7 @@
     --locked:#D3DDD8; --locked-edge:#AEBDB4; --locked-ink:#5A6B63;
     --tabbar-bg:#ffffff; --tab-color:#52665F; --tab-hover:#DDE9E2; --tab-note-ink:#21312E;
     --icon-a:#4C956C; --icon-b:#5E7FA6; --icon-c:#C29A35; --icon-d:#B96A4B;
-    --trail-bg:linear-gradient(160deg,#E6EFE6 0%,#DDE9DC 100%); --trail-ink:#21312E; --trail-muted:#52665F;
-    --trail-small:#62756C; --trail-line:#B9CFC2; --trail-shadow:#A8BFAF; --trail-route:#2F5D5A; --path-route:#8AA899;
+    --path-route:#8AA899;
     --scene-snow:linear-gradient(180deg,#B9CBD4 0%,#DDE9E2 60%,#F2F6F3 100%);
     --scene-forest:linear-gradient(180deg,#A8C4AE 0%,#DDE9DC 60%,#EFF4EC 100%);
     --scene-desert:linear-gradient(180deg,#E3CFA8 0%,#F0E3C4 60%,#F6EED8 100%);
@@ -854,8 +822,7 @@
     --locked:#E0D0C4; --locked-edge:#BFA491; --locked-ink:#75586A;
     --tabbar-bg:#FFF9F0; --tab-color:#75586A; --tab-hover:#F3DFC8; --tab-note-ink:#3A2332;
     --icon-a:#1E9E8A; --icon-b:#6B2D5B; --icon-c:#C98A1E; --icon-d:#C94F3D;
-    --trail-bg:linear-gradient(160deg,#FFE8C2 0%,#F6CFA8 100%); --trail-ink:#3A2332; --trail-muted:#75586A;
-    --trail-small:#7A5A44; --trail-line:#D9A37E; --trail-shadow:#C98F5E; --trail-route:#4A2545; --path-route:#C98A1E;
+    --path-route:#C98A1E;
     --scene-snow:linear-gradient(180deg,#8A7AB8 0%,#D8C4DC 55%,#FAEFE3 100%);
     --scene-forest:linear-gradient(180deg,#3E6B57 0%,#A8C49A 55%,#F6E8C8 100%);
     --scene-desert:linear-gradient(180deg,#E8A86B 0%,#F6CFA8 55%,#FFE8C2 100%);
@@ -873,9 +840,9 @@
      colour the picked design paints the bar. */
   .fikra-spark path{fill:var(--accent)}
   ::selection{background:var(--accent);color:var(--accent-ink)}
-  /* The stats bar is left out on purpose: it must vanish and return
-     instantly on scroll, never fade. */
-  body,.tabbar,.hero,.card,.lesson,.trail-map,.path-stage,.unit-head,.profile-top,.banner,
+  /* The stats bar is left out on purpose: its slide is tied to the
+     scroll position, so nothing about it may lag on a timer. */
+  body,.tabbar,.hero,.card,.lesson,.path-stage,.unit-head,.profile-top,.banner,
   .btn,.node,.choice,.tab,.practice-row,.tile,.node-label,.scenario,.bubble{
     transition:background-color .25s ease,color .25s ease,border-color .25s ease}
 
@@ -1940,22 +1907,34 @@ $("sound-btn").addEventListener("click", function(){
   playSound("select");
 });
 
-/* The first downward scroll movement clears the navbar away
-   instantly: no threshold, no delay. Bar colour, streak, XP and
-   sound vanish, leaving only Fikra and the iRABu word floating
-   pinned at the top left. The first upward movement, or reaching
-   the top, brings the full navbar back just as instantly. */
+/* The navbar slides with the scroll itself. Every pixel scrolled
+   down pushes the bar colour, streak, XP and sound one pixel up,
+   until the whole bar has been pushed off the top and only Fikra
+   and the iRABu word are left floating. Every pixel scrolled back
+   up lets it slide one pixel back down. The shift is clamped to
+   the bar height, reaching the top always restores it fully, and
+   the update runs on the next animation frame so the movement is
+   smooth and exactly proportional to the scroll. */
 (function(){
-  var lastY = window.scrollY || 0;
+  var bar = document.querySelector(".statsbar");
+  var lastY = Math.max(0, window.scrollY || 0), shift = 0, ticking = false;
+  function apply(){
+    ticking = false;
+    var h = bar.offsetHeight || 66;
+    shift = Math.max(0, Math.min(h, shift));
+    document.documentElement.style.setProperty("--nav-shift", shift.toFixed(1) + "px");
+    document.documentElement.style.setProperty("--nav-progress", (shift / h).toFixed(3));
+    document.body.classList.toggle("nav-gone", shift >= h);
+  }
   window.addEventListener("scroll", function(){
-    var y = window.scrollY || 0, dy = y - lastY;
+    var y = Math.max(0, window.scrollY || 0);
+    shift = y <= 0 ? 0 : shift + (y - lastY);
     lastY = y;
-    if (y <= 0 || dy < 0){
-      document.body.classList.remove("nav-hidden");
-    } else if (dy > 0){
-      document.body.classList.add("nav-hidden");
-    }
+    if (!ticking){ ticking = true; window.requestAnimationFrame(apply); }
   }, { passive:true });
+  window.addEventListener("resize", function(){
+    if (!ticking){ ticking = true; window.requestAnimationFrame(apply); }
+  });
 })();
 
 /* Background storytelling is always on. No toggle. */
@@ -2102,18 +2081,6 @@ function campFlag(style){
     + '<svg viewBox="0 0 56 96" aria-hidden="true"><rect x="6" y="4" width="6" height="92" rx="3" fill="'+INDIGO+'"/>'
     + '<path d="M12 6 Q32 0 52 10 Q32 18 12 26 Z" fill="'+SCARF+'"/></svg></span>';
 }
-function worldIcon(scene){
-  var paths = {
-    snow:'<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M12 3l-2.4 2.6M12 3l2.4 2.6M12 21l-2.4-2.6M12 21l2.4-2.6"/>',
-    forest:'<path d="M12 3 17 10h-3l4.5 6.5h-13L10 10H7Z"/><path d="M12 16.5V21"/>',
-    desert:'<circle cx="12" cy="9" r="3.6"/><path d="M12 2.5v2M5 4l1.5 1.5M19 4l-1.5 1.5M3 20q4.5-4 9 0t9 0"/>',
-    sea:'<path d="M3 9q3-3 6 0t6 0 6 0M3 15q3-3 6 0t6 0 6 0M3 21q3-3 6 0t6 0 6 0"/>',
-    mountains:'<path d="M3 20 9.5 7l3.5 5L16 8l5 12Z"/><path d="M9.5 7 11 9.4 9.6 8.8 8.4 9.6Z"/>',
-    city:'<path d="M5 21V9h5v12M10 21V4h6v17M16 21v-8h4v8M3 21h18"/><path d="M12.6 8h.8M12.6 12h.8M12.6 16h.8"/>'
-  };
-  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-    + paths[scene] + '</svg>';
-}
 function pathSceneHTML(scene){
   var far = "", mid = "", near = "";
   if (scene === "snow"){
@@ -2254,27 +2221,6 @@ function queueParallax(){
 window.addEventListener("scroll", queueParallax, { passive:true });
 window.addEventListener("resize", queueParallax);
 
-function trailMapHTML(next){
-  var here = next === -1 ? 1 : Math.floor(next / 10);
-  var stops = WORLDS.map(function(w, wi){
-    var cls = wi === here ? " here" : (wi < here ? " done" : "");
-    return '<div class="trail-stop'+cls+'"><span class="stop-dot" style="background:'+w.tint+'">'
-      + worldIcon(w.scene) + '</span><b>' + w.name.replace(" World", "") + '</b>'
-      + '<small>Days ' + w.from + '–' + w.to + '</small>'
-      + (wi === here ? '<span class="here-chip">You are here</span>' : "") + '</div>';
-  }).join("");
-  return '<section class="trail-map" aria-label="Fikra\'s trail, six worlds">'
-    + '<div class="trail-head"><span class="trail-compass" aria-hidden="true">'
-    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M15.5 8.5 13.4 13.4 8.5 15.5 10.6 10.6Z" fill="currentColor" stroke="none"/></svg></span>'
-    + '<div><h2>Fikra\'s trail</h2><p>Six lands, ten days each. '
-    + (next === -1 ? "Every camp on this stretch is walked."
-                   : "Today the trail is in " + WORLDS[here].name + ".")
-    + '</p></div></div>'
-    + '<div class="trail-route"><svg viewBox="0 0 600 62" preserveAspectRatio="none" aria-hidden="true">'
-    + '<path d="M9 26 C70 26 70 39 125 39 S190 26 242 26 S310 39 358 39 S425 26 475 26 S545 39 591 39"/></svg>'
-    + '<div class="trail-stops">' + stops + '</div></div></section>';
-}
-
 /* Map dots from camp to camp, measured from the real node centers so
    the route always winds exactly through the path, on any screen. */
 function drawTrails(){
@@ -2307,7 +2253,7 @@ window.addEventListener("resize", function(){
 });
 
 function renderHome(){
-  var next = nextIndex(), html = trailMapHTML(next), pathPos = 0;
+  var next = nextIndex(), html = "", pathPos = 0;
   WORLDS.forEach(function(world, wi){
     var items = PUZZLES.map(function(p,i){ return {p:p,i:i}; })
       .filter(function(x){ return x.i + 1 >= world.from && x.i + 1 <= world.to; });
