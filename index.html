@@ -731,6 +731,8 @@
   .coding-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 0}
   .coding-actions .spacer{flex:1}
   .c-start-bubble{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#2A2F74;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:100px;white-space:nowrap;letter-spacing:.04em}
+  .diff-easy{color:#248A14;font-weight:800}.diff-medium{color:#d97706;font-weight:800}.diff-hard{color:#dc2626;font-weight:800}
+  .lc-meta{font-size:12px;opacity:.75;font-weight:800;margin-bottom:8px}
   body.in-coding .tabbar{display:none}
   body.in-coding{padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))}
   @media(max-width:599px){.coding-view{padding:20px 14px 70px}}
@@ -2399,7 +2401,10 @@ function renderCodingHome(){
       + (isNext ? '<span class="c-start-bubble">' + (d ? "NEXT" : "START") + '</span>' : "")
       + '<button class="node ' + cls + '" data-ci="' + i + '" aria-label="' + esc(label) + '">' + icon + '</button>'
       + '<div class="node-label"><b>Problem ' + (i+1) + ' &mdash; </b>' + esc(p.n)
-      + '<br><span style="color:var(--muted);font-size:12px;font-weight:800">' + p.t + ' min</span></div></div>';
+      + '<br><span style="font-size:12px;font-weight:800">'
+      + '<span style="color:var(--muted)">LC #' + p.lc + ' &nbsp;</span>'
+      + '<span class="diff-' + p.diff.toLowerCase() + '">' + p.diff + '</span>'
+      + '&nbsp;&nbsp;<span style="color:var(--muted)">' + p.t + ' min</span></span></div></div>';
   });
 
   html += '</div></div></div></section>';
@@ -2453,6 +2458,8 @@ function renderCodingProblem(){
     + '<div style="flex:1"></div>'
     + '<span class="tag">LeetCode 150</span>'
     + '<span class="tag soft">Problem ' + (codingCurrent+1) + ' of ' + CODING.length + '</span>'
+    + '<span class="tag soft">LC #' + p.lc + '</span>'
+    + '<span class="tag soft diff-' + p.diff.toLowerCase() + '">' + p.diff + '</span>'
     + (isDone ? '<span class="tag soft">Replay</span>' : '') + '</div>';
 
   if (!isDone){

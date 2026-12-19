@@ -6,6 +6,7 @@
   return [
     {
       n: "Two prices, one budget",
+      lc: 1, diff: "Easy",
       t: 10,
       p: "You have a list of prices and a budget. Find two items whose prices add up to exactly the budget and return their positions (starting from 0). If none do, return an empty list.",
       ex: "prices [4, 11, 7, 3], budget 10 gives [2, 3] (7 + 3 = 10)",
@@ -21,6 +22,7 @@
     },
     {
       n: "Reads the same backwards",
+      lc: 125, diff: "Easy",
       t: 8,
       p: "Return True if a word reads the same forwards and backwards, or False if it does not.",
       ex: '"level" is True, "goal" is False',
@@ -36,6 +38,7 @@
     },
     {
       n: "Do the brackets close properly?",
+      lc: 20, diff: "Easy",
       t: 12,
       p: 'A text has (), [] and {}. Return True if every opening bracket is closed by the right kind, in the right order.',
       ex: '"([]{})" is True, "([)]" is False',
@@ -51,6 +54,7 @@
     },
     {
       n: "Best day to buy and sell",
+      lc: 121, diff: "Easy",
       t: 12,
       p: "Given daily prices, return the biggest profit you can make if you buy once and sell on a later day. If every sale loses money, return 0.",
       ex: "[7, 2, 9, 3, 8] gives 7 (buy at 2, sell at 9)",
@@ -66,6 +70,7 @@
     },
     {
       n: "Did anyone sign up twice?",
+      lc: 217, diff: "Easy",
       t: 8,
       p: "Given a list of names, return True if any name appears more than once.",
       ex: '["Ana", "Bo", "Ana"] is True',
