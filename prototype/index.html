@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -825,153 +825,34 @@
 
 <div class="toast" id="toast" role="status"></div>
 
+<script src="../engine/puzzles.js"></script>
+<script src="../engine/engine.js"></script>
 <script>
-/* ================= content: 15 verified puzzles from daily-reasoning-puzzles.md ================= */
+/* ================= engine ================= */
+var E = window.IRABU_ENGINE;
+var START = "2026-12-19";
+var today = E.dayKey(new Date());
+var dayNum = E.dayNumber(START, today);
+document.body.dataset.world = E.worldForDay(dayNum).id;
+
 var UNITS = [
-  { name:"Logic Detective",   sub:"Test every claim. Trust the one that survives.", color:"#087a5e", edge:"#055c46" },
-  { name:"Argument Arena",    sub:"Spot the flaw before the flaw convinces you.",   color:"#d94f30", edge:"#a83a20" },
-  { name:"Decision Lab",      sub:"Money, time and trade-offs, decided well.",     color:"#b97d04", edge:"#8f6103" },
-  { name:"Evidence & Chance", sub:"Charts, averages and coins that try to fool you.", color:"#2b2f7d", edge:"#1e2160" }
+  { name:"Logic Detective", sub:"Test every claim. Trust the one that survives.",     color:"#087a5e", edge:"#055c46" },
+  { name:"Pattern Master",  sub:"Find the rule, follow it, predict what comes next.", color:"#2b2f7d", edge:"#1e2160" },
+  { name:"Argument Arena",  sub:"Spot the flaw before the flaw convinces you.",       color:"#d94f30", edge:"#a83a20" },
+  { name:"Decision Lab",    sub:"Money, time and trade-offs, decided well.",           color:"#b97d04", edge:"#8f6103" }
 ];
 
-var PUZZLES = [
-{ u:0, title:"The Missing Charger", skill:"Testing each possibility", mins:2,
-  fikra:"Three people, one charger, and only one of them is telling the truth. Think with me before you answer.",
-  scene:"<p>A laptop charger vanishes from a shared studio. You ask the three people who were there:</p><ul class='claims'><li><b>Maya:</b> “Leo took it.”</li><li><b>Leo:</b> “I didn’t take it.”</li><li><b>Sam:</b> “Maya is lying.”</li></ul><p>Exactly <b>one</b> of the three is telling the truth.</p>",
-  q:"Who took the charger?",
-  choices:["Maya","Leo","Sam"], answer:1,
-  hint:"Don’t guess. Try each person as the thief, one at a time, and count how many statements come out true. Only one suspect gives you exactly one truth.",
-  steps:["Suppose Leo took it. Maya is telling the truth, Leo is lying, and Sam is lying too. That is exactly one truth.","Suppose Maya or Sam took it. Then Leo and Sam would both be telling the truth, which is two.","Only Leo fits the rule, so Leo took the charger."] },
+var PUZZLES = window.IRABU_PUZZLES.map(function(p, i) {
+  var w = E.worldForDay(i + 1);
+  return { u: w.index % UNITS.length, title: p.n, skill: w.track, mins: 2,
+    scene: "<p>" + p.s + "</p>", q: p.q, choices: p.o, answer: p.a, hint: p.h, steps: [p.e] };
+});
 
-{ u:0, title:"Late for the Standup", skill:"Following a chain of claims", mins:2,
-  fikra:"Nobody here is talking about the bus anymore. They are talking about each other. That is the clue.",
-  scene:"<p>Three teammates arrive late to the morning standup.</p><ul class='claims'><li><b>Tom:</b> “The bus broke down.”</li><li><b>Rita:</b> “Tom is lying.”</li><li><b>Joe:</b> “Rita is lying.”</li></ul><p>Exactly <b>one</b> of them is truthful.</p>",
-  q:"Who is the truthful one?",
-  choices:["Tom","Joe","Rita"], answer:2,
-  hint:"Start by assuming Tom is truthful, and watch what that forces Rita and Joe to be.",
-  steps:["If Tom were truthful, Rita would be lying, and that would make Joe truthful too. Two truths, so Tom must be lying.","If Tom is lying, Rita’s claim is true.","That makes Joe the liar. Exactly one truth: Rita."] },
-
-{ u:0, title:"Who Owns the Blue Bike?", skill:"Elimination", mins:1,
-  fikra:"No liars this time. Just three bikes and three facts. Cross things off.",
-  scene:"<p>Three bikes are locked outside a café: red, blue and green, one for each friend.</p><ul class='claims'><li>Kofi does not own the red bike.</li><li>Amani does not own the blue bike.</li><li>Zawadi owns the green bike.</li></ul>",
-  q:"Who owns the blue bike?",
-  choices:["Kofi","Amani","Zawadi"], answer:0,
-  hint:"Zawadi is settled first. That leaves two people, two bikes, and one fact that decides both.",
-  steps:["Zawadi has the green bike, so red and blue are left for Kofi and Amani.","Amani is not blue, so Amani must have red.","That leaves the blue bike for Kofi."] },
-
-{ u:0, title:"Two Doors, Two Lies", skill:"Reasoning from false statements", mins:2,
-  fikra:"A lie still carries information. You just have to flip it over.",
-  scene:"<p>One door leads to a roof garden, the other to a storage room.</p><ul class='claims'><li><b>Door 1 sign:</b> “The garden is behind this door.”</li><li><b>Door 2 sign:</b> “The garden is behind the other door.”</li></ul><p>You are told <b>both signs are lying</b>.</p>",
-  q:"Where is the garden?",
-  choices:["Behind Door 1","Behind Door 2","There is no way to tell"], answer:1,
-  hint:"Take the first sign alone. If “the garden is here” is a lie, what do you already know?",
-  steps:["Door 1’s sign is a lie, so the garden is not behind Door 1.","Door 2’s sign says the garden is behind Door 1, and that is a lie too. Both agree.","The garden is behind Door 2."] },
-
-{ u:1, title:"The Ice Cream Claim", skill:"Correlation is not causation", mins:2,
-  fikra:"A headline lands in your feed. It sounds scientific. Slow it down.",
-  scene:"<p>“Ice cream sales rise in summer, and so do sunburns. So ice cream causes sunburn.”</p>",
-  q:"What is wrong with that argument?",
-  choices:["Hot, sunny weather drives both. Rising together does not mean one causes the other.",
-           "Sunburns make people crave ice cream, so the cause runs the other way.",
-           "Nothing. If two things rise together every year, one must cause the other."], answer:0,
-  hint:"Ask what third thing changes in summer that could push both numbers up at once.",
-  steps:["Two things moving together is a correlation, not a cause.","Hot, sunny weather explains both: people buy ice cream and people get sunburned.","Before blaming one thing, always hunt for the hidden third cause."] },
-
-{ u:1, title:"Only Two Choices", skill:"False dilemma", mins:1,
-  fikra:"Someone is cornering you with two doors. Check whether the room has more.",
-  scene:"<p>A friend says: “You either pull an all-nighter before the exam, or you fail.”</p>",
-  q:"What is the flaw?",
-  choices:["All-nighters never work for anyone.",
-           "There are more options than the two offered, like studying a bit each day.",
-           "Exams cannot really be failed."], answer:1,
-  hint:"Count the options you are being given. Then count the options that actually exist.",
-  steps:["The claim pretends only two paths exist.","In reality there are many: study daily, review notes, sleep well and revise in the morning.","When someone offers only two choices, look for the third."] },
-
-{ u:1, title:"Three Friends Agree", skill:"Small samples", mins:1,
-  fikra:"Unanimous! All three of them. Hmm. How many is “all”?",
-  scene:"<p>“I asked three friends and every one of them loved the film, so everyone will love it.”</p>",
-  q:"Why is that weak evidence?",
-  choices:["Friends always lie about films.",
-           "Films are a matter of taste, so evidence never counts.",
-           "Three people, all chosen from one circle, is far too few to speak for everyone."], answer:2,
-  hint:"Your friends probably share your taste. What would a fair test audience look like?",
-  steps:["Three people is a tiny sample, and friends tend to like similar things.","A small, similar group can easily be unrepresentative.","Ask how many were asked, and who they were, before trusting “everyone.”"] },
-
-{ u:1, title:"Attacking the Person", skill:"Ad hominem", mins:1,
-  fikra:"Asha has a proposal. Watch what her critic actually argues against.",
-  scene:"<p>In a meeting, someone says: “Don’t listen to Asha’s idea. She is always late.”</p>",
-  q:"What is wrong with that?",
-  choices:["Being late says nothing about whether her idea is good. It attacks her, not the argument.",
-           "Nothing. Punctual people have better ideas.",
-           "Asha should have spoken first."], answer:0,
-  hint:"Separate the person from the claim. Does the criticism touch the idea at all?",
-  steps:["The criticism is about Asha’s habits, not her proposal.","A late person can still have the best idea in the room.","Judge the argument on its evidence, whoever says it."] },
-
-{ u:2, title:"Two Phones", skill:"Cost per year", mins:2,
-  fikra:"The cheaper sticker is not always the cheaper phone. Do the division.",
-  scene:"<p>You need a phone that keeps working.</p><ul class='claims'><li><b>Phone A:</b> $200, lasts 2 years.</li><li><b>Phone B:</b> $120, lasts 1 year.</li></ul>",
-  q:"Which one costs less per year?",
-  choices:["Phone B, because $120 is less than $200","They cost the same","Phone A, at $100 a year against $120"], answer:2,
-  hint:"Divide each price by the years it lasts. Compare the yearly numbers, not the stickers.",
-  steps:["Phone A: $200 over 2 years is $100 a year.","Phone B: $120 over 1 year is $120 a year.","Over two years B costs you $240. A wins."] },
-
-{ u:2, title:"The Boring Film", skill:"Sunk cost", mins:1,
-  fikra:"You are forty minutes in and checking the exit. The ticket is arguing with you.",
-  scene:"<p>You paid $10 for a cinema ticket, but the film is boring. A voice in your head says you should stay, because you paid.</p>",
-  q:"What is the clear-headed way to decide?",
-  choices:["Stay. Leaving wastes the $10.",
-           "The $10 is gone either way. Decide only on what you want to do with the next hour.",
-           "Stay, but only if the ticket cost more than $5."], answer:1,
-  hint:"Ask what leaving actually changes. Does the cinema hand your money back if you suffer through it?",
-  steps:["The money is spent whether you stay or go. It is a sunk cost.","The only live question is how to spend the next hour.","Don’t let money you cannot recover spend time you still have."] },
-
-{ u:2, title:"Two Offers", skill:"Unit price", mins:1,
-  fikra:"Two shops, two bundles, one quiet trap. Price per pen settles it.",
-  scene:"<ul class='claims'><li><b>Shop A:</b> 3 pens for $2.</li><li><b>Shop B:</b> 5 pens for $3.</li></ul>",
-  q:"Which shop is cheaper per pen?",
-  choices:["Shop B, at 60 cents a pen against about 67","Shop A, because the bundle costs less","They are exactly the same"], answer:0,
-  hint:"Turn both bundles into the price of a single pen before you compare.",
-  steps:["Shop A: $2 divided by 3 is about 67 cents a pen.","Shop B: $3 divided by 5 is 60 cents a pen.","Bigger bundle, smaller unit price. Shop B wins."] },
-
-{ u:3, title:"The Helpful Chart", skill:"Misleading axes", mins:2,
-  fikra:"A company shows you this chart at a pitch. Sales look like they exploded. Check the floor.",
-  scene:"<p>The chart shows sales going from 95 to 100. The vertical axis starts at <b>90</b>, not zero.</p><div class='minichart' aria-hidden='true'><div class='col' style='height:38%;background:#a7b2cc'><span>95</span></div><div class='col' style='height:82%;background:#2b2f7d'><span>100</span></div><div class='axis'>axis starts at 90</div></div>",
-  q:"Why is this misleading?",
-  choices:["Bar charts should always be pie charts.",
-           "Starting the axis at 90 makes a small rise look enormous.",
-           "Sales of 100 are impossible to chart."], answer:1,
-  hint:"Compare the real change, 95 to 100, with how much taller the second bar looks.",
-  steps:["Sales rose by about 5 percent.","But the second bar looks more than twice as tall, because the bottom 90 was cut off.","Always check where an axis starts before you feel impressed."] },
-
-{ u:3, title:"The Average Salary", skill:"Outliers and averages", mins:2,
-  fikra:"“Our average salary is $80,000,” says the careers page. Most of the team earns $30,000. Both can be true.",
-  scene:"<p>A company reports an average salary of <b>$80,000</b>. Most workers earn about <b>$30,000</b>, and the boss earns <b>$2 million</b>.</p>",
-  q:"What is going on?",
-  choices:["The company must be lying about the average.",
-           "Averages are always the fairest number.",
-           "One huge salary pulls the average up. The middle salary tells a fairer story."], answer:2,
-  hint:"One person in this company earns as much as dozens of colleagues. What does that do to an average?",
-  steps:["An average adds everyone up, so one $2 million salary drags it upward.","Almost nobody actually earns $80,000.","When money is involved, ask for the median: the person in the middle."] },
-
-{ u:3, title:"Five Heads in a Row", skill:"Independent events", mins:1,
-  fikra:"The coin has landed heads five times. The table is sure tails is “due.” Is it?",
-  scene:"<p>A fair coin lands heads five times in a row. Someone says tails must be more likely now, to balance things out.</p>",
-  q:"What is the chance of heads on the next flip?",
-  choices:["Still 1 in 2. The coin has no memory.","Lower than 1 in 2. Tails is due.","Higher than 1 in 2. The coin is hot."], answer:0,
-  hint:"Does the coin know what it did a minute ago?",
-  steps:["Each flip is independent. Past flips change nothing about the next one.","A fair coin is 1 in 2 every single time.","Luck does not owe anyone a correction."] },
-
-{ u:3, title:"The Three Boxes", skill:"One clever question", mins:3,
-  fikra:"Final day of this path, and my favourite. One fruit is all you get. Choose the box that cannot waste it.",
-  scene:"<p>Three closed boxes are labelled <b>Apples</b>, <b>Oranges</b> and <b>Mixed</b>. Every label is wrong. You may pull one fruit from one box, without looking inside.</p>",
-  q:"Which box should you pick from to work out all three?",
-  choices:["The one labelled Apples","The one labelled Mixed","It makes no difference"], answer:1,
-  hint:"Every label is wrong. So the box labelled Mixed cannot be mixed. What must it be?",
-  steps:["The Mixed label is wrong, so that box holds only one kind of fruit.","Whatever you pull from it is the whole box. Say it is an apple.","Then the box labelled Oranges cannot be oranges or apples, so it is mixed, and the last box is oranges. One fruit, everything solved."] }
-];
-
-/* ================= state (this session only) ================= */
-var state = { done:{}, xp:0, sound:true };
+var saved = (function(){ try { return JSON.parse(localStorage.getItem("irabu") || "{}"); } catch(e){ return {}; } })();
+var state = { done: saved.done || {}, xp: saved.xp || 0, sound: saved.sound !== undefined ? saved.sound : true, streak: saved.streak || 0, last: saved.last || null };
+function saveState(){ try { localStorage.setItem("irabu", JSON.stringify(state)); } catch(e){} }
+var todayIdx = E.todayPuzzleIndex(window.IRABU_PUZZLES, START, today);
+function shownStreak(){ return E.shownStreak(state.streak, state.last, today); }
 var OFFSETS = [0, 56, 92, 56, 0, -56, -92, -56];
 var current = null, selected = null, attempts = 0, hintShown = false, replay = false, lastGain = 0;
 
@@ -1666,7 +1547,7 @@ function toast(msg){
 
 /* ================= home ================= */
 function renderStats(pop){
-  $("streak-n").textContent = doneCount();
+  $("streak-n").textContent = shownStreak();
   $("xp-n").textContent = state.xp;
   if (pop){
     ["stat-streak","stat-xp"].forEach(function(id){
@@ -1682,14 +1563,20 @@ function renderStats(pop){
    stretch walks all of the snow and the first five days of the
    forest, so the later worlds wait ahead as locked scenery, with no
    invented puzzles. */
-var WORLDS = [
-  { name:"Snow World",      scene:"snow",      from:1,  to:10, tint:"#C9DBF8", marks:["Trailhead","Frozen Ridge","Pine Gate"], line:"The trail turns white and the first ridge rises ahead. Fikra tightens his scarf: ten days across the snow, one question at every camp." },
-  { name:"Forest World",    scene:"forest",    from:11, to:20, tint:"#BFE3CB", marks:["Pine Gate","Firefly Clearing","Old Bridge"], line:"Beyond the Pine Gate the trees close in and fireflies mark the way. The trail walks the first five days of the forest." },
-  { name:"Desert World",    scene:"desert",    from:21, to:30, tint:"#F6D79A", marks:["First Dune","The Oasis","Sun Arch"], line:"Dunes, a far oasis, and Fikra already has his scarf up against the sun." },
-  { name:"Sea World",       scene:"sea",       from:31, to:40, tint:"#AFD4EE", marks:["The Dock","Open Water","Lighthouse"], line:"The trail ends at the water. A little boat is waiting, and the horizon is all questions." },
-  { name:"Mountains World", scene:"mountains", from:41, to:50, tint:"#C6CFF0", marks:["Switchbacks","Cloud Camp","The Summit"], line:"Switchbacks past the clouds, one careful step at a time, all the way to the summit." },
-  { name:"City World",      scene:"city",      from:51, to:60, tint:"#E3C4D8", marks:["City Gate","Market Street","The Tower"], line:"Lights, streets, and a hundred new questions on every corner." }
-];
+var WORLDS = (function(){
+  var meta = [
+    { tint:"#C9DBF8", marks:["Trailhead","Frozen Ridge","Pine Gate"],     line:"The trail turns white and the first ridge rises ahead. Fikra tightens his scarf: ten days across the snow, one question at every camp." },
+    { tint:"#BFE3CB", marks:["Pine Gate","Firefly Clearing","Old Bridge"], line:"Beyond the Pine Gate the trees close in and fireflies mark the way." },
+    { tint:"#F6D79A", marks:["First Dune","The Oasis","Sun Arch"],         line:"Dunes, a far oasis, and Fikra already has his scarf up against the sun." },
+    { tint:"#AFD4EE", marks:["The Dock","Open Water","Lighthouse"],        line:"The trail ends at the water. A little boat is waiting, and the horizon is all questions." }
+  ];
+  var total = window.IRABU_PUZZLES.length, out = [];
+  for (var i = 0; i < Math.ceil(total / E.DAYS_PER_WORLD); i++) {
+    var ew = E.WORLDS[i % E.WORLDS.length], m = meta[i % meta.length];
+    out.push({ name: ew.name, scene: ew.id, from: i * E.DAYS_PER_WORLD + 1, to: Math.min((i + 1) * E.DAYS_PER_WORLD, total), tint: m.tint, marks: m.marks, line: m.line });
+  }
+  return out;
+})();
 var INDIGO = "#2A2F74", HOODIE = "#00576B", SCARF = "#FBB13D";
 
 function sceneEl(style, inner){ return '<span class="scene-el" style="'+style+'">'+inner+'</span>'; }
@@ -2255,6 +2142,8 @@ function renderProfile(){
 function openLesson(i){
   current = i; selected = null; attempts = 0; hintShown = false; replay = !!state.done[i];
   var p = PUZZLES[i], unit = UNITS[p.u];
+  var ms = E.mascotState({ hour: new Date().getHours(), streak: shownStreak(), doneToday: !!state.done[todayIdx], missedYesterday: state.last && state.last !== today && state.last !== E.yesterdayKey(today), hadStreakBefore: state.streak > 0 });
+  var fikraLine = replay ? "Let's revisit this one. See if the reasoning comes faster now." : ms.line;
   $("lesson-root").innerHTML =
     '<div class="lesson-top">'
     + '<button class="xbtn" id="lesson-x" aria-label="Back to the lesson path"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>'
@@ -2266,12 +2155,12 @@ function openLesson(i){
     + (replay ? '<span class="tag soft">Replay</span>' : "") + '</div>'
     + '<h2>'+esc(p.title)+'</h2>'
     + '<div class="fikra-row"><div class="fikra-ava" id="lesson-fikra">'+fikraFigure("thinking","Fikra the raccoon, thinking with you")+'</div>'
-    + '<div class="bubble">'+esc(p.fikra)+'</div></div>'
+    + '<div class="bubble">'+esc(fikraLine)+'</div></div>'
     + '<div class="scenario">'+p.scene+'</div>'
     + '<p class="question">'+esc(p.q)+'</p>'
     + '<div class="choices" role="group" aria-label="Answer choices">'
     + p.choices.map(function(c, ci){
-        return '<button class="choice" data-c="'+ci+'" aria-pressed="false"><span class="key">'+ "ABC"[ci] +'</span><span>'+esc(c)+'</span></button>';
+        return '<button class="choice" data-c="'+ci+'" aria-pressed="false"><span class="key">'+ "ABCDE"[ci] +'</span><span>'+esc(c)+'</span></button>';
       }).join("")
     + '</div><div id="hint-slot"></div>'
     + '<div class="lesson-actions" id="lesson-actions">'
@@ -2319,7 +2208,7 @@ function checkAnswer(){
     playSound("good");
     if (lastGain) playSound("xp", 0.42);
     setFikra("lesson-fikra", "correct", "Fikra the raccoon, jumping to celebrate");
-    if (!replay){ state.done[current] = true; state.xp += lastGain; }
+    if (!replay){ state.done[current] = true; state.xp += lastGain; state.streak = E.nextStreak(state.streak, state.last, today); state.last = today; saveState(); }
     renderStats(true);
     var bar = $("lesson-bar"); if (bar) bar.style.width = (doneCount()/PUZZLES.length*100) + "%";
     var praise = attempts === 1
